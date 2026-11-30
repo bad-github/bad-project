@@ -24,8 +24,8 @@ import NoiseBackground from '@/components/noise-background';
 | --- | --- | --- |
 | `opacity` | `0.08` | 纹理透明度，限制为 0～1，不影响内容 |
 | `textureSize` | `256` | 平铺单元边长，CSS px，限制为 16～2048；越小颗粒越细密 |
-| `lightImageSrc` | `/images/noise.png` | 浅色主题的深色颗粒图片 URL |
-| `darkImageSrc` | `/images/noise.png` | 深色主题的浅色颗粒图片 URL |
+| `lightImageSrc` | `NoiseImage.src`（静态导入） | 浅色主题的深色颗粒图片 URL |
+| `darkImageSrc` | `NoiseImage.src`（静态导入） | 深色主题的浅色颗粒图片 URL |
 | `backgroundColor` | 主题背景色（`bg-background`） | 未传时随主题切换；传入时使用固定底色，`style.backgroundColor` 优先 |
 | `blendMode` | `normal` | CSS 混合模式，如 `soft-light`、`multiply`、`overlay` |
 
@@ -35,7 +35,7 @@ import NoiseBackground from '@/components/noise-background';
 
 ## 本地素材与性能
 
-- `public/images/noise.png`：参考站原始 256×256 噪点贴图，约 35 KB，直接放在 images 下，不创建子目录。
+- `src/assets/image/noise.png`：参考站原始 256×256 噪点贴图，约 35 KB；组件静态导入后，通过 `NoiseImage.src` 引用构建生成的资源地址。
 - 来源：[Kenzy 作品集](https://kenzyekanem.framer.website/)，[原始素材](https://framerusercontent.com/images/6mcf62RlDfRfU61Yg5vb2pefpi4.png?width=256&height=256)。保留原图，不使用 AI 生成替代品。
 - 两种主题复用同一资源，仅切换装饰层颜色；也可通过两个 src props 指定自己的主题图片。
 - CSS `background-repeat: repeat` 平铺同一张小图，不会按平铺次数重复下载。图片可以被浏览器缓存；具体缓存时间由部署服务器的响应头控制。

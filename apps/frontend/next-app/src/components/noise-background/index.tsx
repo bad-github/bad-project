@@ -1,5 +1,6 @@
 import type {ComponentPropsWithoutRef, CSSProperties} from 'react';
 import {cn} from '@badnpm/ui';
+import NoiseImage from '@/assets/image/noise.png';
 import './index.css';
 
 export type NoiseBackgroundProps = ComponentPropsWithoutRef<'div'> & {
@@ -30,8 +31,8 @@ export default function NoiseBackground({
   style,
   opacity = 0.08,
   textureSize = 256,
-  lightImageSrc = '/images/noise.png',
-  darkImageSrc = '/images/noise.png',
+  lightImageSrc = NoiseImage.src,
+  darkImageSrc = NoiseImage.src,
   backgroundColor,
   blendMode = 'normal',
   ...props
@@ -40,7 +41,7 @@ export default function NoiseBackground({
     '--noise-light-image': `url(${JSON.stringify(lightImageSrc)})`,
     '--noise-dark-image': `url(${JSON.stringify(darkImageSrc)})`,
     // 原图是浅色颗粒：浅色主题仅反相装饰层，自定义浅色纹理则直接显示。
-    '--noise-light-filter': lightImageSrc === '/images/noise.png' ? 'invert(1)' : 'none',
+    '--noise-light-filter': lightImageSrc === NoiseImage.src ? 'invert(1)' : 'none',
     backgroundSize: `${Number.isFinite(textureSize) ? Math.min(2048, Math.max(16, textureSize)) : 256}px`,
     opacity: Number.isFinite(opacity) ? Math.min(1, Math.max(0, opacity)) : 0.08,
     mixBlendMode: blendMode,
