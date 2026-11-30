@@ -1,0 +1,61 @@
+.header-logo-eyes {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.header-logo-eye {
+  position: absolute;
+  top: 40%;
+  width: 20%;
+  height: 20%;
+  border-radius: 50%;
+  background: var(--logo-eye);
+  /* 保留眼睛尺寸，通过纵向缩放实现睁闭眼。 */
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 180ms ease-out, opacity 120ms ease-out;
+}
+
+.header-logo[aria-current='page'] .header-logo-eye,
+.header-logo:hover .header-logo-eye,
+.header-logo:focus-visible .header-logo-eye {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+/* 首页保持睁眼，每次移入时先闭眼再睁开，只眨一次。 */
+.header-logo[aria-current='page']:hover .header-logo-eye,
+.header-logo[aria-current='page']:focus-visible .header-logo-eye {
+  animation: header-logo-blink 320ms ease-in-out;
+}
+
+@keyframes header-logo-blink {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(0);
+  }
+}
+
+.header-logo-eye:first-child {
+  left: 20%;
+}
+
+.header-logo-eye:last-child {
+  right: 20%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-logo-eye {
+    transition: opacity 100ms ease-out;
+  }
+
+  .header-logo[aria-current='page']:hover .header-logo-eye,
+  .header-logo[aria-current='page']:focus-visible .header-logo-eye {
+    animation: none;
+  }
+}
+

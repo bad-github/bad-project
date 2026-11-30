@@ -1,0 +1,11 @@
+.noise-background-texture {
+  background-image: var(--noise-light-image);
+  background-repeat: repeat;
+  background-position: center;
+  filter: var(--noise-light-filter);
+}
+
+.dark .noise-background-texture {
+  background-image: var(--noise-dark-image);
+  filter: none;
+}

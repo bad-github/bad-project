@@ -180,7 +180,7 @@ function TBodyEmpty({table}: Omit<TableBodyProps, 'tbodyWrapperRef'>) {
   return (
     <>
       {table.getRowModel().rows.length === 0 && (
-        <div className="py-2" style={{width: table.getTotalSize()}}>
+        <div className="py-6" style={{width: table.getTotalSize()}}>
           <BadEmpty text={t('common.no-data')} />
         </div>
       )}

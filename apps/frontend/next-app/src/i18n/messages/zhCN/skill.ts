@@ -21,6 +21,8 @@ const skill = {
   },
   technologies: {
     react: {name: "React", description: "构建组件化用户界面", preview: {"components": "组件化构建，可组合、可复用", "declarative": "声明式描述界面，减少手动操作 DOM", "state": "通过状态驱动交互与界面更新"}},
+    reactNative: {name: "React Native", description: "基于 React 构建跨平台原生应用", preview: {point1: "使用 React 开发 iOS 与 Android 应用", point2: "通过原生组件构建移动端界面", point3: "复用跨平台逻辑，支持平台特定实现"}},
+    expo: {name: "Expo", description: "React Native 应用开发框架与工具链", preview: {point1: "以文件路由组织跨平台应用", point2: "通过 SDK 接入相机等设备能力", point3: "使用 EAS 构建、提交与更新应用"}},
     vue: {name: "Vue", description: "渐进式用户界面框架", preview: {"point1": "响应式数据驱动界面更新", "point2": "单文件组件整合结构与逻辑", "point3": "组合式 API 复用有状态逻辑"}},
     nextjs: {name: "Next.js", description: "基于 React 的全栈应用框架", preview: {"point1": "基于 React 构建全栈应用", "point2": "文件系统路由与嵌套布局", "point3": "支持服务端渲染与静态生成"}},
     wechatMiniProgram: {name: "微信小程序", description: "微信生态中的小程序开发", preview: {"point1": "在微信内提供轻量应用体验", "point2": "以页面和组件组织功能", "point3": "调用微信开放能力与原生接口"}},

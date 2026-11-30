@@ -1,5 +1,6 @@
 import type {ComponentType, SVGProps} from 'react';
 import ReactLogo from '@/assets/svg/react.svg';
+import ExpoLogo from '@/assets/svg/expo.svg';
 import VueLogo from '@/assets/svg/vue.svg';
 import NextjsLogo from '@/assets/svg/nextjs.svg';
 import QiankunLogo from '@/assets/svg/qiankun.svg';
@@ -38,6 +39,8 @@ export type Technology = {
 
 export const technologies = [
   {id: "react", previewKeys: ['technologies.react.preview.components', 'technologies.react.preview.declarative', 'technologies.react.preview.state'], icon: ReactLogo, iconClassName: "", name: "React", group: "frontend", href: "https://react.dev/"},
+  {id: "reactNative", previewKeys: ['technologies.reactNative.preview.point1', 'technologies.reactNative.preview.point2', 'technologies.reactNative.preview.point3'], icon: ReactLogo, iconClassName: "", name: "React Native", group: "frontend", href: "https://reactnative.dev/"},
+  {id: "expo", previewKeys: ['technologies.expo.preview.point1', 'technologies.expo.preview.point2', 'technologies.expo.preview.point3'], icon: ExpoLogo, iconClassName: "dark:invert", name: "Expo", group: "frontend", href: "https://expo.dev/"},
   {id: "vue", previewKeys: ['technologies.vue.preview.point1', 'technologies.vue.preview.point2', 'technologies.vue.preview.point3'], icon: VueLogo, iconClassName: "", name: "Vue", group: "frontend", href: "https://vuejs.org/"},
   {id: "nextjs", previewKeys: ['technologies.nextjs.preview.point1', 'technologies.nextjs.preview.point2', 'technologies.nextjs.preview.point3'], icon: NextjsLogo, iconClassName: "dark:invert", name: "Next.js", group: "frontend", href: "https://nextjs.org/"},
   {id: "wechatMiniProgram", previewKeys: ['technologies.wechatMiniProgram.preview.point1', 'technologies.wechatMiniProgram.preview.point2', 'technologies.wechatMiniProgram.preview.point3'], icon: WechatMiniProgramLogo, iconClassName: "dark:invert", name: "微信小程序", group: "frontend", href: "https://developers.weixin.qq.com/miniprogram/dev/framework/"},

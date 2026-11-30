@@ -1,9 +1,11 @@
 :root {
   --area: oklch(94% 0.0015 253.83);
+  --logo-eye: #fff;
 }
 
 .dark {
   --area: oklch(27.4% 0.0015 253.83);
+  --logo-eye: #111;
 }
 
 /* @theme 是 Tailwind CSS v4 的配置语法，不是浏览器原生 CSS。

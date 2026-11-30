@@ -1,6 +1,6 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Vercel 本地预构建部署步骤见 [部署文档](./vercel-deploy.md)。
+支持关联 GitHub 自动部署，也支持本地预构建后发布到同一个 Vercel 项目。首次导入、环境变量、CLI 关联和发布步骤见 [Vercel 部署文档](./vercel-deploy.md)。
 
 ## Getting Started
 

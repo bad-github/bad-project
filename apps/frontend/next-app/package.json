@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@badnpm/ui": "0.0.4",
+    "@badnpm/ui": "0.0.5",
     "@workspace/utils": "workspace:*",
     "lucide-react": "^1.7.0",
     "next": "16.2.6",

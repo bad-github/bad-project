@@ -21,6 +21,8 @@ const skill = {
   },
   technologies: {
     react: {name: "React", description: "Build component-based user interfaces", preview: {"components": "Reusable, composable components", "declarative": "Declarative UI rendering", "state": "State-driven interface updates"}},
+    reactNative: {name: "React Native", description: "Build cross-platform native apps with React", preview: {point1: "Develop iOS and Android apps with React", point2: "Build mobile interfaces with native components", point3: "Share logic with platform-specific support"}},
+    expo: {name: "Expo", description: "A framework and toolchain for React Native apps", preview: {point1: "File-based routing across platforms", point2: "Device APIs through the Expo SDK", point3: "Build, submit, and update with EAS"}},
     vue: {name: "Vue", description: "A progressive framework for user interfaces", preview: {"point1": "Reactive interface updates", "point2": "Single-file components", "point3": "Composable stateful logic"}},
     nextjs: {name: "Next.js", description: "A React framework for full-stack applications", preview: {"point1": "Full-stack React applications", "point2": "File-based routes and layouts", "point3": "Server rendering and static pages"}},
     wechatMiniProgram: {name: "WeChat Mini Programs", description: "Mini program development in the WeChat ecosystem", preview: {"point1": "Lightweight apps within WeChat", "point2": "Page and component architecture", "point3": "Access to WeChat platform APIs"}},
