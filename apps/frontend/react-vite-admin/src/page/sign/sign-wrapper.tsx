@@ -33,7 +33,7 @@ export default function SignWrapper({children}: {children: React.ReactNode}) {
           <ThemeSwitch />
         </div>
         <div className="text-muted-foreground *:[a]:hover:text-primary absolute bottom-4 text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
-          Copyright © 2025 G
+          Copyright © 2025
         </div>
       </div>
     </div>

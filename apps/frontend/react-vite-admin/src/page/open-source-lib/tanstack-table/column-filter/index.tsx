@@ -225,6 +225,7 @@ export default function ColumnFilterTable() {
       但这些在组件里面都是封装好了的
       */}
       <BadPagination
+        className="mt-4"
         showSizeChanger
         showQuickJumper
         showTotal={(total) => t('ui.total', {total})}

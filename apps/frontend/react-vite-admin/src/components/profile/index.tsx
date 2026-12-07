@@ -80,7 +80,7 @@ export default function Profile(props: TProps) {
                 aria-label={t('common.settings')}
               >
                 <Avatar className="size-7">
-                  <AvatarImage src={theme === 'dark' ? IconAvatarDark : IconAvatarLight} alt="" />
+                  <AvatarImage src={theme === 'light' ? IconAvatarLight : IconAvatarDark} alt="" />
                   <AvatarFallback className="rounded">{user?.user_metadata?.username?.slice(0, 1)}</AvatarFallback>
                 </Avatar>
               </button>

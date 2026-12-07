@@ -112,7 +112,7 @@ const BasicFlow = () => {
 
   useEffect(() => {
     if (!initialEdges.length || !initialNodes.length) return;
-    handleLayout(initialNodes, initialEdges, 'horizontal');
+    handleLayout(initialNodes, initialEdges, 'vertical');
   }, [initialNodes, initialEdges]);
 
   // 添加节点也会导致nodesInitialized变化
