@@ -10,6 +10,7 @@ import {visualizer} from 'rollup-plugin-visualizer';
 // Node ESM 不会为相对导入补全扩展名，因此显式使用实际的 .ts 后缀。
 import createVersionHtml from './vite-plugin/version.ts';
 import injectBuildAttr from './vite-plugin/inject-build-attr.ts';
+import pdfjsAssets from './vite-plugin/pdfjs-assets.ts';
 
 const packageJson = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf-8'));
 export const workspaceDeps = Object.entries({...packageJson.dependencies, ...packageJson.devDependencies})
@@ -33,6 +34,7 @@ export default defineConfig(({mode}) => {
      */
     base: `/${env.VITE_APP_NAME}/`,
     plugins: [
+      pdfjsAssets(),
       react(),
       tailwindcss(),
       svgr({

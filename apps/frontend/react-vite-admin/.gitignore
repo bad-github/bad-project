@@ -30,3 +30,6 @@ stats.html
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# PDF.js 资源由 Vite 插件从已安装依赖自动生成，不提交副本。
+/public/pdfjs/

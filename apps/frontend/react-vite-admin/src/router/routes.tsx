@@ -376,13 +376,38 @@ export const routes: TRoute[] = [
                 path: 'css',
                 key: 'tailwindcss',
                 title: 'lib.tailwindcss',
-                Component: lazy(() => import('@/page/open-source-lib/tailwindcss')),
+                children: [
+                  {
+                    index: true,
+                    key: 'tailwindcss-index',
+                    title: 'common.redirect',
+                    loader: () => redirect('demo1'),
+                  },
+                  {
+                    path: 'demo1',
+                    key: 'tailwindcss-demo1',
+                    title: 'lib.demo1',
+                    Component: lazy(() => import('@/page/open-source-lib/tailwindcss/demo1')),
+                  },
+                  {
+                    path: 'demo2',
+                    key: 'tailwindcss-demo2',
+                    title: 'lib.demo2',
+                    Component: lazy(() => import('@/page/open-source-lib/tailwindcss/demo2')),
+                  },
+                ],
               },
               {
                 path: 'dockview',
                 key: 'dockview',
                 title: 'lib.dockview',
                 Component: lazy(() => import('@/page/open-source-lib/dockview')),
+              },
+              {
+                path: 'docx-preview',
+                key: 'docx-preview',
+                title: 'docx-preview',
+                Component: lazy(() => import('@/page/open-source-lib/docx-preview')),
               },
               {
                 path: 'echarts',
@@ -415,6 +440,12 @@ export const routes: TRoute[] = [
               //   title: 'lib.lucide',
               //   Component: lazy(() => import('@/page/open-source-lib/lucide')),
               // },
+              {
+                path: 'pdfjs-dist',
+                key: 'pdfjs-dist',
+                title: 'PDF.js',
+                Component: lazy(() => import('@/page/open-source-lib/pdfjs-dist')),
+              },
               {
                 path: 'react-arborist',
                 key: 'react-arborist',
