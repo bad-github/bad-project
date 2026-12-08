@@ -1,0 +1,27 @@
+/* 响应式示例共享主题：仅保留当前示例实际使用的默认 Neutral 明暗两种模式的值。
+ * 数值直接复制自 @badnpm/ui@0.0.5 导出样式，仅修改变量名：
+ * dist/styles/source/styles/themes/neutral.css
+ * dist/styles/source/styles/base-color/neutral.css
+ * 纯 CSS，无库依赖；通过 html.dark 切换暗色，不包含其他配色，不设置页面背景。新变量按实际使用添加。
+ */
+:root {
+  --demo-destructive: oklch(0.577 0.245 27.325);
+  --demo-background: oklch(1 0 0);
+  --demo-border: oklch(0.922 0 0);
+  --demo-foreground: oklch(0.145 0 0);
+  --demo-input: oklch(0.922 0 0);
+  --demo-muted-foreground: oklch(0.556 0 0);
+  --demo-primary: oklch(0.205 0 0);
+  --demo-ring: oklch(0.708 0 0);
+}
+
+:root.dark {
+  --demo-destructive: oklch(0.704 0.191 22.216);
+  --demo-background: oklch(0.145 0 0);
+  --demo-border: oklch(1 0 0 / 10%);
+  --demo-foreground: oklch(0.985 0 0);
+  --demo-input: oklch(1 0 0 / 15%);
+  --demo-muted-foreground: oklch(0.708 0 0);
+  --demo-primary: oklch(0.922 0 0);
+  --demo-ring: oklch(0.556 0 0);
+}

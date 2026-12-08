@@ -1,4 +1,11 @@
 export default {
+  responsiveLayout: {
+    title: 'Responsive Layout',
+    typography: 'Typography',
+    layout: 'Layout',
+    containers: 'Containers',
+    controls: 'Controls',
+  },
   'ui-component': 'UI Components',
   basic: 'Basic',
   pagination: 'Pagination',

@@ -1,0 +1,225 @@
+@import '../theme.css';
+
+/* 纯 CSS 示例。依赖独立的 styles/design-tokens.css，不需要 Tailwind 或组件库。
+ * 迁移时一并加载变量文件，并保持 html { font-size: 100%; }。
+ * 所有选择器限定在 type-demo 命名空间，避免影响其他页面。
+ */
+.type-demo {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  color: var(--demo-foreground);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: var(--app-font-body);
+  line-height: var(--app-leading-body);
+}
+
+.type-demo *,
+.type-demo *::before,
+.type-demo *::after {
+  box-sizing: border-box;
+}
+.type-demo :where(h2, h3, p) {
+  margin: 0;
+}
+.type-demo :where(h2, h3) {
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-leading-heading);
+  overflow-wrap: anywhere;
+}
+.type-demo h2 {
+  font-size: var(--app-font-title);
+}
+.type-demo h3 {
+  font-size: var(--app-font-subtitle);
+}
+.type-demo code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: var(--app-font-label);
+}
+.type-demo-content {
+  width: 100%;
+  max-width: var(--app-content-max-width);
+  margin-inline: auto;
+  padding: var(--app-section-gap) var(--app-page-gutter);
+}
+.type-demo .type-demo-note {
+  color: var(--demo-muted-foreground);
+  font-size: var(--app-font-label);
+}
+.type-demo-intro {
+  max-width: var(--app-reading-max-width);
+  margin-block: var(--app-space-3) var(--app-space-4);
+  color: var(--demo-muted-foreground);
+}
+.type-demo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2) var(--app-space-4);
+}
+.type-demo-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--app-control-min-size);
+  color: var(--demo-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.type-demo :where(a, input):focus-visible {
+  outline: 2px solid var(--demo-ring);
+  outline-offset: 4px;
+}
+.type-demo-section {
+  padding-block: var(--app-section-gap);
+  scroll-margin-block-start: var(--app-space-4);
+  min-width: 0;
+}
+.type-demo-section > p {
+  max-width: var(--app-reading-max-width);
+  margin-block: var(--app-space-3) var(--app-space-6);
+}
+.type-demo-label {
+  display: block;
+  margin-block-end: var(--app-label-gap);
+  font-weight: var(--app-font-weight-medium);
+}
+.type-demo-input {
+  background: transparent;
+  width: 100%;
+  max-width: var(--app-form-max-width);
+  min-height: var(--app-control-min-size);
+  padding: var(--app-control-padding-block) var(--app-control-padding-inline);
+  border: var(--app-border-width) solid var(--demo-input);
+  border-radius: var(--app-control-radius);
+  color: var(--demo-foreground);
+  font: inherit;
+}
+.type-demo-input::placeholder {
+  color: var(--demo-muted-foreground);
+  opacity: 1;
+}
+.type-demo-scale-row,
+.type-demo-weight-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-space-3);
+  padding-block: var(--app-space-4);
+  border-bottom: var(--app-border-width) solid var(--demo-border);
+  align-items: baseline;
+  min-width: 0;
+}
+.type-demo-meta {
+  display: grid;
+  gap: var(--app-space-1);
+  color: var(--demo-muted-foreground);
+}
+.type-demo-meta span {
+  font-size: var(--app-font-label);
+}
+.type-demo-scale-text,
+.type-demo-weight-row p {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.type-demo-weight-row > code {
+  color: var(--demo-muted-foreground);
+  overflow-wrap: anywhere;
+}
+.type-demo-article {
+  max-width: var(--app-reading-max-width);
+  padding: var(--app-card-padding);
+  border: var(--app-border-width) solid var(--demo-border);
+  border-radius: var(--app-radius-lg);
+}
+.type-demo-article h3 {
+  font-size: var(--app-font-title);
+}
+.type-demo-article > p {
+  margin-block-start: var(--app-space-4);
+}
+.type-demo .type-demo-subtitle {
+  font-size: var(--app-font-subtitle);
+}
+.type-demo .type-demo-caption {
+  font-size: var(--app-font-caption);
+  color: var(--demo-muted-foreground);
+}
+.type-demo-leading-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-layout-gap);
+}
+.type-demo-leading-example {
+  min-width: 0;
+}
+.type-demo-leading-example code {
+  display: block;
+  margin-block: var(--app-space-2) var(--app-space-4);
+  color: var(--demo-muted-foreground);
+  overflow-wrap: anywhere;
+}
+.type-demo-leading-example p {
+  overflow-wrap: anywhere;
+}
+.type-demo-range-field {
+  display: grid;
+  gap: var(--app-space-2);
+  max-width: var(--app-form-max-width);
+}
+.type-demo-range-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--app-control-min-size);
+  margin: 0;
+  accent-color: var(--demo-primary);
+}
+.type-demo-range-field output {
+  font-variant-numeric: tabular-nums;
+}
+.type-demo-reading-area {
+  padding: var(--app-card-padding);
+  margin-block-start: var(--app-space-4);
+}
+.type-demo-reading {
+  width: 100%;
+  max-width: var(--type-demo-measure, 65ch);
+  line-height: var(--app-leading-reading);
+  overflow-wrap: anywhere;
+}
+.type-demo-reading p {
+  margin-block-start: var(--app-space-4);
+}
+.type-demo-long-link {
+  color: var(--demo-muted-foreground);
+}
+.type-demo-fluid-preview {
+  padding: var(--app-card-padding);
+}
+.type-demo .type-demo-fluid-title {
+  font-size: var(--app-font-display);
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-leading-heading);
+  overflow-wrap: anywhere;
+}
+.type-demo-fluid-preview > p + p {
+  margin-block-start: var(--app-space-4);
+}
+
+@media (min-width: 48rem) {
+  .type-demo-scale-row {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+  .type-demo-weight-row {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+}
+@media (min-width: 64rem) {
+  .type-demo-leading-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

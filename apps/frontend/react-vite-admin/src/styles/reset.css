@@ -1,4 +1,7 @@
-/* 设置 HTML、body、标签默认样式 */
+/* 独立设计变量；保留在 base 层，业务样式仍可覆盖。 */
+@import './design-tokens.css' layer(base);
+
+/* 应用专用重置：包含 Tailwind @apply 和项目根节点，不作为通用变量文件迁移。 */
 @layer base {
   /* 沿用应用原有的基础边框、焦点及默认字体。 */
   * {
@@ -7,13 +10,16 @@
 
   html {
     @apply font-sans;
-  }
-
-  html {
+    font-size: 100%;
     overflow-y: hidden;
     overflow-x: auto;
     /* 舒服的中英文排版 */
     text-autospace: normal;
+  }
+
+  body {
+    font-size: var(--app-font-body);
+    line-height: var(--app-leading-body);
   }
 
   html,

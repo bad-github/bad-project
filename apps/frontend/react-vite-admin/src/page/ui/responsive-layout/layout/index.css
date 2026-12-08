@@ -1,0 +1,292 @@
+@import '../theme.css';
+
+/* 原生 CSS；依赖独立 design-tokens.css 和共享 theme.css。
+ * 外层最大宽度用于交互演示，查询容器的子元素负责实际布局。
+ * 不支持容器查询时，断点分栏与主次布局回退为完整单列内容。
+ */
+.layout-demo {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  isolation: isolate;
+  scroll-padding-block-start: var(--layout-toolbar-height, 0px);
+  color: var(--demo-foreground);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: var(--app-font-body);
+  line-height: var(--app-leading-body);
+}
+.layout-demo *,
+.layout-demo *::before,
+.layout-demo *::after {
+  box-sizing: border-box;
+}
+.layout-demo :where(h2, h3, p, ul, dl, dd) {
+  margin: 0;
+}
+.layout-demo :where(h2, h3) {
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-leading-heading);
+  overflow-wrap: anywhere;
+}
+.layout-demo h2 {
+  font-size: var(--app-font-title);
+}
+.layout-demo h3 {
+  font-size: var(--app-font-subtitle);
+}
+.layout-demo-content {
+  width: 100%;
+  max-width: var(--app-content-max-width);
+  margin-inline: auto;
+  padding: var(--app-section-gap) var(--app-page-gutter);
+}
+.layout-demo-intro {
+  max-width: var(--app-reading-max-width);
+  margin-block: var(--app-space-3) var(--app-space-4);
+  color: var(--demo-muted-foreground);
+}
+.layout-demo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2) var(--app-space-4);
+}
+.layout-demo a {
+  color: var(--demo-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.layout-demo-nav a,
+.layout-demo-toolbar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--app-control-min-size);
+}
+.layout-demo :where(a, input, select):focus-visible {
+  outline: 2px solid var(--demo-ring);
+  outline-offset: 4px;
+}
+.layout-demo-controls {
+  /* 必须位于长内容容器内，不能包在短 header 中，否则会随 header 滚出。 */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: var(--app-space-3);
+  background: var(--demo-background);
+  max-height: 50vh;
+  max-height: 50dvh;
+  overflow: auto;
+}
+.layout-demo-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-4);
+}
+.layout-demo-field {
+  display: grid;
+  gap: var(--app-label-gap);
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: 28rem;
+}
+.layout-demo-field label {
+  font-weight: var(--app-font-weight-medium);
+}
+.layout-demo-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--app-control-min-size);
+  margin: 0;
+  accent-color: var(--demo-primary);
+}
+.layout-demo-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--app-control-min-size);
+  padding: var(--app-control-padding-block) var(--app-control-padding-inline);
+  border: var(--app-border-width) solid var(--demo-input);
+  border-radius: var(--app-control-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.layout-demo-field output {
+  font-variant-numeric: tabular-nums;
+}
+.layout-demo-hint {
+  max-width: var(--app-reading-max-width);
+  margin-block-start: var(--app-space-3);
+  font-size: var(--app-font-label);
+  color: var(--demo-muted-foreground);
+}
+.layout-demo-section {
+  min-width: 0;
+  padding-block: var(--app-section-gap);
+  scroll-margin-block-start: var(--app-space-4);
+}
+.layout-demo-section > p {
+  max-width: var(--app-reading-max-width);
+  margin-block: var(--app-space-3) var(--app-space-6);
+}
+/* 本页结构示意：
+ * <div class="layout-demo-stage">                  ← 被测量宽度的外层容器
+ *   <div class="layout-demo-breakpoint-grid">      ← 根据查询结果切换列数
+ *     <article>内容一</article> ...
+ *   </div>
+ * </div>
+ *
+ * 交互流程：拖动滑块 → React 更新 --layout-preview-width
+ * → max-width 改变外层容器的实际宽度 → 浏览器重新判断 @container 条件
+ * → 条件成立的规则修改内部网格列数。JavaScript 不参与列数判断。
+ * 注意：滑块设置的是最大宽度，实际宽度仍受父元素可用空间限制。
+ */
+.layout-demo-stage {
+  width: 100%;
+  max-width: var(--layout-preview-width);
+  min-width: 0;
+  /* container 是两个属性的简写：
+   * container-name: layout-example; 给查询容器起名，名称可自定义。
+   * container-type: inline-size; 允许按容器的行内尺寸查询，通常横排时就是宽度。
+   * / 用于分隔名称与类型，不是除法；此声明本身不会设置宽度或列数。
+   * 下方 @container layout-example (...) 查询这个容器，而不是浏览器视口。
+   * 因此拖动宽度滑块或改变侧栏宽度时，内部布局都能按实际空间调整。
+   * inline-size 会隔离子内容对容器行内尺寸的影响，这里用 width: 100%
+   * 和 max-width 从外部约束宽度；容器高度仍可随内容自然增长。
+   */
+  container: layout-example / inline-size;
+}
+.layout-demo-box {
+  min-width: 0;
+  padding: var(--app-space-4);
+  border: var(--app-border-width) solid var(--demo-border);
+  border-radius: var(--app-radius-md);
+  overflow-wrap: anywhere;
+}
+.layout-demo-box > p {
+  margin-block-start: var(--app-space-3);
+}
+.layout-demo-number {
+  display: block;
+  margin-block-end: var(--app-space-3);
+  font-size: var(--app-font-label);
+  color: var(--demo-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.layout-demo-breakpoint-grid,
+.layout-demo-sidebar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--layout-preview-gap);
+}
+.layout-demo-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--layout-preview-gap);
+}
+.layout-demo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--layout-preview-gap);
+  padding: 0;
+  list-style: none;
+}
+.layout-demo-tags li {
+  max-width: 100%;
+  padding: var(--app-space-2) var(--app-space-3);
+  border: var(--app-border-width) solid var(--demo-border);
+  border-radius: var(--app-radius-pill);
+  overflow-wrap: anywhere;
+}
+.layout-demo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--layout-preview-gap);
+  margin-block-start: var(--app-space-4);
+}
+.layout-demo-toolbar p {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.layout-demo-spacing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--layout-preview-gap);
+}
+.layout-demo-spacing-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-preview-gap);
+}
+.layout-demo-spacing-group > p {
+  margin: 0;
+}
+.layout-demo-sidebar-grid dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--app-space-2) var(--app-space-3);
+  margin-block-start: var(--app-space-4);
+}
+.layout-demo-sidebar-grid dt {
+  color: var(--demo-muted-foreground);
+}
+.layout-demo-file {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-preview-gap);
+}
+.layout-demo-file-type {
+  flex: 0 0 3rem;
+  padding-block: var(--app-space-2);
+  text-align: center;
+  border: var(--app-border-width) solid var(--demo-border);
+  border-radius: var(--app-radius-sm);
+  font-size: var(--app-font-label);
+}
+.layout-demo-file-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.layout-demo-file-info p {
+  margin-block-start: var(--app-space-2);
+}
+
+/* 声明中的 container: layout-example / inline-size 与此处通过名称关联：
+ * @container 后面的 layout-example 必须与 container-name 相同。
+ * 浏览器为 .layout-demo-breakpoint-grid 等匹配元素查找最近的同名查询祖先，
+ * 本例就是外层 .layout-demo-stage；多个示例可同名，各自按自己的容器宽度判断。
+ *
+ * 默认根字号为 16px 时：
+ * 容器宽度 < 40rem（640px）       → 使用前面定义的默认单列。
+ * 容器宽度 >= 40rem 且 < 60rem   → 两列。
+ * 容器宽度 >= 60rem（960px）     → 三列。
+ * 用户默认字号改变时，rem 对应的像素阈值也会变化。
+ * 即使浏览器窗口为 1440px，示例容器只有 500px 时仍是单列。
+ *
+ * 该容器的内容区宽度达到 40rem 时，应用下方规则。
+ * 查询修改的是内部元素，不能通过此尺寸查询修改查询容器自身。
+ */
+@container layout-example (min-width: 40rem) {
+  .layout-demo-breakpoint-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .layout-demo-sidebar-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  }
+}
+/* 达到 60rem 时，40rem 与 60rem 两个条件同时成立。
+ * 两条规则的选择器优先级相同，后写的三列覆盖前面的两列。
+ * 主次布局在此没有新声明，所以继续沿用 40rem 的规则。
+ */
+@container layout-example (min-width: 60rem) {
+  .layout-demo-breakpoint-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

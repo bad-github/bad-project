@@ -1,0 +1,354 @@
+@import '../theme.css';
+
+/* 原生控件与 CSS；尺寸使用 design-tokens.css，不依赖组件库或 Tailwind。
+ * 原生表单控件跟随明暗模式，浏览器弹出的选项列表也能使用对应配色。
+ */
+.controls-demo {
+  --controls-preview-padding-block: var(--app-control-padding-block);
+  --controls-preview-font: var(--app-font-body);
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  isolation: isolate;
+  scroll-padding-block-start: var(--controls-toolbar-height, 0px);
+  color: var(--demo-foreground);
+  color-scheme: light;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: var(--app-font-body);
+  line-height: var(--app-leading-body);
+}
+.controls-demo[data-density='compact'] {
+  --controls-preview-padding-block: var(--app-space-1);
+  --controls-preview-font: var(--app-font-label);
+}
+:root.dark .controls-demo {
+  color-scheme: dark;
+}
+.controls-demo *,
+.controls-demo *::before,
+.controls-demo *::after {
+  box-sizing: border-box;
+}
+.controls-demo :where(h2, h3, p, fieldset) {
+  margin: 0;
+}
+.controls-demo :where(h2, h3) {
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-leading-heading);
+  overflow-wrap: anywhere;
+}
+.controls-demo h2 {
+  font-size: var(--app-font-title);
+}
+.controls-demo h3 {
+  font-size: var(--app-font-subtitle);
+}
+.controls-demo-content {
+  width: 100%;
+  max-width: var(--app-content-max-width);
+  margin-inline: auto;
+  padding: var(--app-section-gap) var(--app-page-gutter);
+}
+.controls-demo-intro {
+  max-width: var(--app-reading-max-width);
+  margin-block: var(--app-space-3) var(--app-space-4);
+  color: var(--demo-muted-foreground);
+}
+.controls-demo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2) var(--app-space-4);
+}
+.controls-demo-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--app-control-min-size);
+  color: var(--demo-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.controls-demo :where(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--demo-ring);
+  outline-offset: 4px;
+}
+.controls-demo-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: var(--app-space-3);
+  max-height: 50vh;
+  max-height: 50dvh;
+  overflow: auto;
+  background: var(--demo-background);
+}
+.controls-demo-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-4);
+}
+.controls-demo-settings > .controls-demo-field {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+.controls-demo-field {
+  display: grid;
+  align-content: start;
+  gap: var(--app-label-gap);
+  min-width: 0;
+}
+.controls-demo label,
+.controls-demo legend {
+  font-weight: var(--app-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.controls-demo .controls-demo-hint {
+  max-width: var(--app-reading-max-width);
+  color: var(--demo-muted-foreground);
+  font-size: var(--app-font-label);
+  margin-block-start: var(--app-space-3);
+}
+.controls-demo :where(input:not([type='range'], [type='checkbox'], [type='radio']), select, textarea, button) {
+  min-width: 0;
+  min-height: var(--controls-preview-height);
+  max-width: 100%;
+  padding: var(--controls-preview-padding-block) var(--app-control-padding-inline);
+  border: var(--app-border-width) solid var(--demo-input);
+  border-radius: var(--app-control-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--controls-preview-font);
+}
+.controls-demo :where(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  width: 100%;
+}
+.controls-demo textarea {
+  min-height: var(--app-textarea-min-height);
+  resize: vertical;
+}
+.controls-demo input::placeholder,
+.controls-demo textarea::placeholder {
+  color: var(--demo-muted-foreground);
+  opacity: 1;
+}
+.controls-demo input[type='range'] {
+  min-height: var(--app-control-min-size);
+  margin: 0;
+  accent-color: var(--demo-primary);
+}
+.controls-demo button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.controls-demo :disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.controls-demo :where(input[readonly], textarea[readonly]) {
+  color: var(--demo-muted-foreground);
+}
+.controls-demo output {
+  font-variant-numeric: tabular-nums;
+}
+.controls-demo-section {
+  min-width: 0;
+  padding-block: var(--app-section-gap);
+  scroll-margin-block-start: var(--app-space-4);
+}
+.controls-demo-section > p {
+  max-width: var(--app-reading-max-width);
+  margin-block: var(--app-space-3) var(--app-space-6);
+}
+.controls-demo-stage {
+  width: 100%;
+  max-width: var(--controls-preview-width);
+  min-width: 0;
+  container: controls-example / inline-size;
+}
+.controls-demo-size-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--app-layout-gap);
+}
+.controls-demo-size-example {
+  --controls-preview-padding-block: var(--app-control-padding-block);
+  --controls-preview-font: var(--app-font-body);
+  display: grid;
+  align-content: start;
+  gap: var(--app-space-3);
+  min-width: 0;
+}
+.controls-demo-size-example[data-size='sm'] :where(input, button) {
+  min-height: var(--app-control-size-sm);
+  padding-block: var(--app-space-1);
+  font-size: var(--app-font-label);
+}
+.controls-demo-size-example[data-size='md'] :where(input, button) {
+  min-height: var(--app-control-size-md);
+}
+.controls-demo-size-example[data-size='lg'] :where(input, button) {
+  min-height: var(--app-control-size-lg);
+}
+.controls-demo-form,
+.controls-demo-state-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-field-gap);
+}
+.controls-demo-full {
+  grid-column: 1 / -1;
+}
+/* 同一图标、不同按钮尺寸：实线是点击边界，虚线是图标占位边界。 */
+.controls-demo-hit-instruction {
+  max-width: var(--app-reading-max-width);
+  margin-block-end: var(--app-space-4);
+}
+.controls-demo-hit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--app-layout-gap);
+}
+.controls-demo-hit-example {
+  display: grid;
+  justify-items: start;
+  gap: var(--app-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.controls-demo-hit-example > p {
+  color: var(--demo-muted-foreground);
+  font-size: var(--app-font-label);
+}
+.controls-demo-hit-frame {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+}
+.controls-demo .controls-demo-hit-button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--controls-hit-size);
+  height: var(--controls-hit-size);
+  min-width: var(--controls-hit-size);
+  min-height: var(--controls-hit-size);
+  padding: 0;
+  border: var(--app-border-width) solid var(--demo-primary);
+  border-radius: var(--app-radius-sm);
+}
+.controls-demo-hit-compact {
+  --controls-hit-size: var(--app-icon-size-lg);
+}
+.controls-demo-hit-expanded {
+  --controls-hit-size: var(--app-touch-target-size);
+}
+.controls-demo-hit-button svg {
+  /* 两侧均为 1rem 图标，按钮周围的空白同样属于可点击范围。 */
+  display: block;
+  width: var(--app-icon-size-sm);
+  height: var(--app-icon-size-sm);
+  outline: 1px dashed var(--demo-muted-foreground);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.controls-demo-hit-feedback {
+  min-height: 1.5em;
+  margin-block-start: var(--app-space-4);
+  overflow-wrap: anywhere;
+}
+.controls-demo-validation {
+  display: grid;
+  gap: var(--app-field-gap);
+  margin-block-start: var(--app-space-6);
+  max-width: var(--app-form-max-width);
+}
+.controls-demo-validation > button {
+  justify-self: start;
+}
+.controls-demo input[aria-invalid='true'] {
+  border-color: var(--demo-destructive);
+}
+.controls-demo-error {
+  color: var(--demo-destructive);
+  overflow-wrap: anywhere;
+}
+.controls-demo .controls-demo-loading {
+  margin-block-start: var(--app-space-4);
+}
+.controls-demo-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--app-layout-gap);
+  align-items: start;
+}
+.controls-demo fieldset {
+  min-width: 0;
+  padding: var(--app-space-3);
+  border: var(--app-border-width) solid var(--demo-border);
+  border-radius: var(--app-radius-md);
+}
+.controls-demo legend {
+  padding-inline: var(--app-space-1);
+}
+.controls-demo-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  min-height: var(--controls-preview-height);
+  padding-block: var(--app-space-2);
+  cursor: pointer;
+}
+.controls-demo-choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--demo-primary);
+}
+.controls-demo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-action-gap);
+}
+.controls-demo-actions button {
+  width: 100%;
+}
+.controls-demo-emphasis {
+  font-weight: var(--app-font-weight-semibold);
+  border-color: var(--demo-primary);
+}
+.controls-demo-status {
+  min-height: 1.5em;
+  color: var(--demo-muted-foreground);
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) and (pointer: fine) {
+  .controls-demo button:enabled:hover {
+    border-color: var(--demo-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@container controls-example (min-width: 32rem) {
+  .controls-demo-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .controls-demo-actions button {
+    width: auto;
+  }
+}
+@container controls-example (min-width: 40rem) {
+  .controls-demo-form,
+  .controls-demo-state-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

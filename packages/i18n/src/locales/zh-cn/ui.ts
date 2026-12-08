@@ -1,4 +1,11 @@
 export default {
+  responsiveLayout: {
+    title: '响应式布局',
+    typography: '排版',
+    layout: '布局',
+    containers: '容器',
+    controls: '控件',
+  },
   'ui-component': 'UI 组件',
   basic: '基础',
   pagination: '分页',

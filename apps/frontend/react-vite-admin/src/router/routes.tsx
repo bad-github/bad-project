@@ -540,6 +540,43 @@ export const routes: TRoute[] = [
             icon: <ComponentIcon />,
             children: [
               {
+                path: 'responsive-layout',
+                key: 'responsive-layout',
+                title: 'ui.responsiveLayout.title',
+                children: [
+                  {
+                    index: true,
+                    key: 'responsive-layout-index',
+                    title: 'common.redirect',
+                    loader: () => redirect('typography'),
+                  },
+                  {
+                    path: 'typography',
+                    key: 'responsive-layout-typography',
+                    title: 'ui.responsiveLayout.typography',
+                    Component: lazy(() => import('@/page/ui/responsive-layout/typography')),
+                  },
+                  {
+                    path: 'layout',
+                    key: 'responsive-layout-layout',
+                    title: 'ui.responsiveLayout.layout',
+                    Component: lazy(() => import('@/page/ui/responsive-layout/layout')),
+                  },
+                  {
+                    path: 'containers',
+                    key: 'responsive-layout-containers',
+                    title: 'ui.responsiveLayout.containers',
+                    Component: lazy(() => import('@/page/ui/responsive-layout/containers')),
+                  },
+                  {
+                    path: 'controls',
+                    key: 'responsive-layout-controls',
+                    title: 'ui.responsiveLayout.controls',
+                    Component: lazy(() => import('@/page/ui/responsive-layout/controls')),
+                  },
+                ],
+              },
+              {
                 path: 'pagination',
                 key: 'pagination',
                 title: 'ui.pagination',

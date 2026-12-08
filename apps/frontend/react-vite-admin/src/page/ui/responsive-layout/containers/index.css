@@ -1,0 +1,254 @@
+@import '../theme.css';
+
+/* 只使用普通 CSS。尺寸来自独立 design-tokens.css，颜色来自共享 theme.css。
+ * container-demo-* 仅影响本页；预览容器不改变真实页面或根字号。
+ */
+.container-demo {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  isolation: isolate;
+  scroll-padding-block-start: var(--container-toolbar-height, 0px);
+  color: var(--demo-foreground);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: var(--app-font-body);
+  line-height: var(--app-leading-body);
+}
+.container-demo *,
+.container-demo *::before,
+.container-demo *::after {
+  box-sizing: border-box;
+}
+.container-demo :where(h2, h3, p, ul) {
+  margin: 0;
+}
+.container-demo :where(h2, h3) {
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-leading-heading);
+  overflow-wrap: anywhere;
+}
+.container-demo h2 {
+  font-size: var(--app-font-title);
+}
+.container-demo h3 {
+  font-size: var(--app-font-subtitle);
+}
+.container-demo-content {
+  width: 100%;
+  max-width: var(--app-content-max-width);
+  margin-inline: auto;
+  padding: var(--app-section-gap) var(--app-page-gutter);
+}
+.container-demo-intro {
+  max-width: var(--app-reading-max-width);
+  margin-block: var(--app-space-3) var(--app-space-4);
+  color: var(--demo-muted-foreground);
+}
+.container-demo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2) var(--app-space-4);
+}
+.container-demo-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--app-control-min-size);
+  color: var(--demo-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.container-demo :where(a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--demo-ring);
+  outline-offset: 4px;
+}
+.container-demo-controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  max-height: 50vh;
+  max-height: 50dvh;
+  overflow: auto;
+  padding-block: var(--app-space-3);
+  background: var(--demo-background);
+}
+.container-demo-field {
+  display: grid;
+  gap: var(--app-label-gap);
+  min-width: 0;
+}
+.container-demo-controls .container-demo-field {
+  max-width: var(--app-form-max-width);
+}
+.container-demo-field label {
+  font-weight: var(--app-font-weight-medium);
+}
+.container-demo-field output {
+  font-variant-numeric: tabular-nums;
+}
+.container-demo-field input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--app-control-min-size);
+  margin: 0;
+  accent-color: var(--demo-primary);
+}
+.container-demo-field :where(input:not([type='range']), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--app-control-min-size);
+  padding: var(--app-control-padding-block) var(--app-control-padding-inline);
+  border: var(--app-border-width) solid var(--demo-input);
+  border-radius: var(--app-control-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.container-demo-field textarea {
+  resize: vertical;
+  min-height: var(--app-textarea-min-height);
+}
+.container-demo .container-demo-hint {
+  max-width: var(--app-reading-max-width);
+  margin-block-start: var(--app-space-3);
+  font-size: var(--app-font-label);
+  color: var(--demo-muted-foreground);
+}
+.container-demo-section {
+  min-width: 0;
+  padding-block: var(--app-section-gap);
+  scroll-margin-block-start: var(--app-space-4);
+}
+.container-demo-section > p {
+  max-width: var(--app-reading-max-width);
+  margin-block: var(--app-space-3) var(--app-space-6);
+}
+.container-demo-stage {
+  width: 100%;
+  max-width: var(--container-preview-width);
+  min-width: 0;
+  container: container-example / inline-size;
+}
+.container-demo-outline {
+  border: var(--app-border-width) solid var(--demo-border);
+  border-radius: var(--app-radius-md);
+}
+.container-demo-box {
+  min-width: 0;
+  padding: var(--app-space-4);
+  overflow-wrap: anywhere;
+}
+.container-demo-box > p {
+  margin-block-start: var(--app-space-3);
+}
+.container-demo-fluid {
+  width: 100%;
+  padding: clamp(0.75rem, 3%, 2rem);
+}
+.container-demo-size-field {
+  max-width: 24rem;
+  margin-block-end: var(--app-space-4);
+}
+.container-demo-bounds {
+  padding: var(--app-space-3);
+}
+.container-demo-bounded {
+  width: 100%;
+  margin-inline: auto;
+}
+.container-demo-bounded-sm {
+  max-width: var(--app-dialog-max-width-sm);
+}
+.container-demo-bounded-md {
+  max-width: var(--app-dialog-max-width-md);
+}
+.container-demo-bounded-lg {
+  max-width: var(--app-dialog-max-width-lg);
+}
+.container-demo-reading {
+  width: 100%;
+  max-width: var(--app-reading-max-width);
+  margin-inline: auto;
+  line-height: var(--app-leading-reading);
+}
+.container-demo-form {
+  display: grid;
+  gap: var(--app-field-gap);
+  width: 100%;
+  max-width: var(--app-form-max-width);
+  margin-inline: auto;
+}
+.container-demo-ratio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-layout-gap);
+}
+.container-demo-ratio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-2);
+  min-width: 0;
+  padding: var(--app-space-4);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.container-demo-ratio strong {
+  font-size: var(--app-font-title);
+}
+.container-demo-ratio span {
+  color: var(--demo-muted-foreground);
+}
+.container-demo-ratio-wide {
+  aspect-ratio: 16 / 9;
+}
+.container-demo-ratio-square {
+  aspect-ratio: 1;
+}
+.container-demo-scroll-panel {
+  display: flex;
+  flex-direction: column;
+  height: 20rem;
+  max-height: 60vh;
+  max-height: 60dvh;
+  min-height: 12rem;
+}
+.container-demo-panel-heading,
+.container-demo-panel-footer {
+  flex: none;
+  padding: var(--app-space-3) var(--app-space-4);
+  overflow-wrap: anywhere;
+}
+.container-demo-scroll-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scroll-padding-block: var(--app-space-3);
+}
+.container-demo-scroll-body ul {
+  display: grid;
+  gap: var(--app-space-4);
+  padding: var(--app-space-4);
+  list-style: none;
+}
+.container-demo-scroll-body li {
+  overflow-wrap: anywhere;
+}
+.container-demo-scroll-body li p {
+  margin-block-start: var(--app-space-1);
+}
+.container-demo .container-demo-panel-footer {
+  color: var(--demo-muted-foreground);
+  font-size: var(--app-font-label);
+}
+@container container-example (min-width: 40rem) {
+  .container-demo-ratio-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
