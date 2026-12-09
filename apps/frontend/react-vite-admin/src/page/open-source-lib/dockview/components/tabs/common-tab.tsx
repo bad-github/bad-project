@@ -30,7 +30,7 @@ export default function CommonTab(props: IDockviewPanelHeaderProps<TParams>) {
     <div className="dv-default-tab">
       <div className={cn('dv-default-tab-content', active && 'text-green-500')}>{props.api.title} (custom)</div>
       <div className="dv-default-tab-action" onClick={onClose}>
-        <X className="size-[11px] scale-150" />
+        <X className="size-[0.6875rem] scale-150" />
       </div>
     </div>
   );

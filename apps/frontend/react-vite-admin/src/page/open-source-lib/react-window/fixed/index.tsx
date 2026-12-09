@@ -71,9 +71,7 @@ export default function VirtualFixed() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center">
               {layout === 'vertical' ? t('lib.vertical') : t('lib.horizontal')}&nbsp;
-              {/* 库中的轨道为固定 px、滑块为 rem；在应用侧统一轨道单位，避免放大后滑块越界。 */}
               <Switch
-                className="data-[size=default]:h-[1.15rem] data-[size=default]:w-8"
                 checked={layout === 'vertical'}
                 onCheckedChange={(v) => setLayout(v ? 'vertical' : 'horizontal')}
               />

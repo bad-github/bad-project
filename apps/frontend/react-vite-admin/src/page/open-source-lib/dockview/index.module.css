@@ -1,0 +1,14 @@
+/*
+ * Dockview 默认标题栏高度为 35px、字号为 13px，不会跟随应用的根字号缩放。
+ * 本示例的自定义图标及内边距使用 rem，界面放大后会增长；若标题栏仍保持固定高度，
+ * 操作图标可能被裁切，标题文字也会与界面其他文字大小不一致，因此在应用侧改用 rem。
+ *
+ * 库的默认变量直接定义在主题容器上。组合当前示例类与主题类，提高选择器优先级，
+ * 确保覆盖浅色、深色主题的默认值，并将影响限定在此示例。
+ * :global 保留库的主题类名，避免 CSS Modules 将其转换为局部类名。
+ */
+.dockview:global(.dockview-theme-light),
+.dockview:global(.dockview-theme-dark) {
+  --dv-tabs-and-actions-container-height: 2.1875rem;
+  --dv-tabs-and-actions-container-font-size: 0.8125rem;
+}

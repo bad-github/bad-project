@@ -15,6 +15,7 @@ import {
 import {data} from './tool';
 import classes from './index.module.less';
 import {usePositionTree} from './usePositionTree';
+import {useRemSize} from '@/hooks/use-rem-size';
 
 interface INodeSizeProps {
   tag: string;
@@ -28,14 +29,17 @@ interface INodeProps {
 }
 
 export default function D3Tree() {
+  const remSize = useRemSize();
+  // SVG 外框、节点间距和定位计算需要像素数字，统一按当前根字号换算。
   const foreignProps: INodeSizeProps = useMemo(
     () => ({
       tag: '你干嘛',
-      nodeWidth: 200 + 16 * 2,
-      nodeHeight: 64 + 16 * 2,
-      nodePadding: 16,
+      // 外框 = 内容区 + 两侧各 1rem 内边距。
+      nodeWidth: (12.5 + 1 * 2) * remSize,
+      nodeHeight: (4 + 1 * 2) * remSize,
+      nodePadding: remSize,
     }),
-    []
+    [remSize]
   );
   const scaleExtend = useMemo(() => ({min: 0.1, max: 2}), []); // 缩放范围
   const {
@@ -204,7 +208,7 @@ export default function D3Tree() {
           enableLegacyTransitions={true}
           transitionDuration={400}
           // 每个节点线段的长宽
-          nodeSize={{x: foreignProps.nodeWidth + 100, y: foreignProps.nodeHeight}}
+          nodeSize={{x: foreignProps.nodeWidth + 6.25 * remSize, y: foreignProps.nodeHeight}}
           renderCustomNodeElement={(props: CustomNodeElementProps) => renderNode({...props, foreignProps, handleClick})}
           onNodeClick={() => {
             console.log('onNodeClick');

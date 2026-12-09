@@ -71,12 +71,12 @@ export default function BasicTable() {
         <Button onClick={() => setData([...defaultData])}>恢复数据</Button>
       </div>
       <h2>Normal Table</h2>
-      <LoadingOverlay layout='inline' text={t('common.loading')} loading={loading} type="component">
-        <TanstackTable columns={columns} data={data} style={{height: 200}} />
+      <LoadingOverlay layout="inline" text={t('common.loading')} loading={loading} type="component">
+        <TanstackTable columns={columns} data={data} style={{height: '12.5rem'}} />
       </LoadingOverlay>
       <br />
       <h2>Virtual Table</h2>
-      <LoadingOverlay layout='inline' text={t('common.loading')} loading={loading} type="component">
+      <LoadingOverlay layout="inline" text={t('common.loading')} loading={loading} type="component">
         <TanstackTable columns={columns} data={data} virtual />
       </LoadingOverlay>
     </div>

@@ -32,7 +32,7 @@ export default function ErrorContainer() {
       case 'fatal':
       default:
         return (
-          <div style={{padding: 12}}>
+          <div className="p-3">
             <h1>系统异常</h1>
             <pre className="whitespace-pre-wrap">{error.message}</pre>
           </div>

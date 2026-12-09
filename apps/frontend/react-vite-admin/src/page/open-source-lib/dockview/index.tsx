@@ -22,6 +22,7 @@ import LeftAction from './components/left-header';
 import RightAction from './components/right-header';
 import PrefixHeader from './components/prefix-header';
 import Watermark from './components/watermark';
+import classes from './index.module.css';
 
 export default function DockViewPage() {
   const {resolvedTheme: theme = 'light'} = useTheme();
@@ -97,7 +98,7 @@ export default function DockViewPage() {
     <div className="flex gap-2">
       <div className="min-w-0 flex-1">
         <DockviewReact
-          className="border-color-[var(--dv-separator-border)] border"
+          className={`${classes.dockview} border-color-[var(--dv-separator-border)] border`}
           // todo：跟随系统
           theme={theme === 'dark' ? themeDark : themeLight}
           components={PanelTypeComponent}

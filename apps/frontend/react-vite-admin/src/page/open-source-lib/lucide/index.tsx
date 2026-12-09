@@ -47,7 +47,8 @@ export default function LucidePage() {
         }}
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(32px,1fr))] content-start gap-2">
+        {/* 最小列宽与图标容器的 size-8（2rem）一致，随字号一起缩放。 */}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(2rem,1fr))] content-start gap-2">
           {icons.slice(0, 600).map((key) => {
             return <IconItem key={key} value={key} />;
           })}
