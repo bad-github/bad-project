@@ -15,6 +15,7 @@ import {
   useNodesInitialized,
   useNodesState,
   useReactFlow,
+  useUpdateNodeInternals,
 } from '@xyflow/react';
 import type {
   Edge,
@@ -30,6 +31,7 @@ import type {
 } from '@xyflow/react';
 import {useMeasure} from 'react-use';
 import {useTheme} from '@/hooks/use-theme';
+import {useRemSize} from '@/hooks/use-rem-size';
 import {getNextId, initialEdges, initialNodes} from './tool';
 import DevTools from '../components/devtools';
 import FlowMap from '../components/flow-map';
@@ -56,7 +58,13 @@ const edgeTypes = {
   ...EdgeTypeComponent,
 };
 const BasicFlow = () => {
-  const {addNodes, getIntersectingNodes, fitView, screenToFlowPosition} = useReactFlow();
+  const {addNodes, getNodes, getIntersectingNodes, fitView, screenToFlowPosition} = useReactFlow();
+  const remSize = useRemSize();
+  const updateNodeInternals = useUpdateNodeInternals();
+  // 手柄尺寸可能改变而节点外框不变，需同步连接点测量；不重排节点或重置视口。
+  useEffect(() => {
+    updateNodeInternals(getNodes().map((node) => node.id));
+  }, [remSize, getNodes, updateNodeInternals]);
   const [measureRef, size] = useMeasure<HTMLDivElement>();
   const flowRef = useRef<HTMLDivElement | null>(null);
   const getFlowRef = (dom: HTMLDivElement | null) => {

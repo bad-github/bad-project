@@ -4,11 +4,10 @@
 .react-flow__node-multiple-source-node,
 .react-flow__node-connection-limit-node,
 .react-flow__node-placeholder-node {
-  /* padding: 10px; */
   border-radius: var(--xy-node-border-radius, var(--xy-node-border-radius-default));
-  min-width: 150px;
-  min-height: 40px;
-  font-size: 12px;
+  min-width: 9.375rem;
+  min-height: 2.5rem;
+  font-size: 0.75rem;
   color: var(--xy-node-color, var(--xy-node-color-default));
   /* text-align: center; */
   border: var(--xy-node-border, var(--xy-node-border-default));
@@ -31,4 +30,9 @@
 .react-flow__node-placeholder-node.selectable:focus,
 .react-flow__node-placeholder-node.selectable:focus-visible {
   box-shadow: var(--xy-node-boxshadow-selected, var(--xy-node-boxshadow-selected-default));
+}
+
+/* 卡片内容可随字号增高，避免节点数据中的固定高度裁切文字；连接点跟随实测外框。 */
+.react-flow__node:has(> .flow-node-card) {
+  min-height: max-content;
 }

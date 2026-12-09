@@ -22,7 +22,7 @@ export default function NodeCard(props: TProps) {
   };
 
   return (
-    <div style={style} className="group/node relative flex h-full flex-col overflow-hidden">
+    <div style={style} className="flow-node-card group/node relative flex min-h-full flex-col overflow-hidden">
       <Button
         variant="ghost"
         size="icon"

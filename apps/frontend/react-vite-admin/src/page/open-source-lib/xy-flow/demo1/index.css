@@ -1,14 +1,14 @@
 .react-flow__devtools-changelogger {
   pointer-events: none;
   position: relative;
-  top: 50px;
-  left: 20px;
-  font-size: 12px;
+  top: 3.125rem;
+  left: 1.25rem;
+  font-size: 0.75rem;
 }
 
 .react-flow__devtools-nodeinspector {
   pointer-events: none;
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 
 /* 被连接目标的样式 */
@@ -26,6 +26,6 @@
 
 /* source、target点的大小 */
 .my-react-flow .react-flow__handle {
-  width: 10px;
-  height: 10px;
+  width: 0.625rem;
+  height: 0.625rem;
 }

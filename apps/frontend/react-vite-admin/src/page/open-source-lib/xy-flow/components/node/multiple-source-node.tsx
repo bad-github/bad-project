@@ -12,9 +12,9 @@ type TData = {
 export type TMultipleSourceNode = Node<TData, typeof NodeType.multipleSourceNode>;
 
 const DEFAULT_HANDLE_STYLE = {
-  width: 20,
-  height: 20,
-  bottom: -10,
+  width: '1.25rem',
+  height: '1.25rem',
+  bottom: '-0.625rem',
 };
 // 每一个节点中的data属性
 const MultipleSourceNode = (props: NodeProps<TMultipleSourceNode>) => {
@@ -24,7 +24,7 @@ const MultipleSourceNode = (props: NodeProps<TMultipleSourceNode>) => {
     sourcePosition,
     targetPosition,
   } = props;
-  
+
   return (
     <>
       <Handle type="target" position={targetPosition || Position.Top} isConnectable={isConnectable} />
