@@ -2,9 +2,6 @@ import type {NodeApi} from 'react-arborist';
 import type {ReactTreeNode as TreeNode} from './types';
 import {ChevronDownIcon, ChevronRightIcon} from 'lucide-react';
 
-// 连接线在 1rem 图标内的水平偏移：原设计为 7px，按 16px 设计基准换算。
-const LINE_OFFSET_REM = 0.4375;
-
 type TFolderArrowProps<T extends TreeNode> = {
   node: NodeApi<T>;
   indent: number;
@@ -19,6 +16,7 @@ export default function FolderArrow<T extends TreeNode>({node, indent, showLine}
    * (2)父元素的gap样式时，子元素数量相等，间隔用去的空间就像等
    */
 
+  // 连接线的图标内偏移用 rem 随图标缩放，层级缩进 indent 已是实际像素。
   if (node.isLeaf)
     return (
       <span className="relative size-4 h-full">
@@ -26,7 +24,7 @@ export default function FolderArrow<T extends TreeNode>({node, indent, showLine}
           Array.from({length: node.level}, (_, i) => (
             <span
               key={i}
-              style={{right: `calc(${(i + 1) * indent}px + ${LINE_OFFSET_REM}rem)`}}
+              style={{right: `calc(${(i + 1) * indent}px + 0.4375rem)`}}
               className="bg-border absolute top-[-1px] bottom-[-1px] w-[1px]"
             />
           ))}
@@ -38,7 +36,7 @@ export default function FolderArrow<T extends TreeNode>({node, indent, showLine}
         <ChevronDownIcon className="hover:bg-accent size-4 hover:cursor-pointer hover:rounded-full"></ChevronDownIcon>
         {showLine && node.level > 0 && (
           <span
-            style={{right: `calc(${indent}px + ${LINE_OFFSET_REM}rem)`}}
+            style={{right: `calc(${indent}px + 0.4375rem)`}}
             className="bg-border absolute top-[-1px] bottom-[-1px] w-[1px]"
           ></span>
         )}

@@ -1,5 +1,4 @@
 import {useRemSize} from '@/hooks/use-rem-size';
-import {VIRTUAL_LAYOUT} from '../layout';
 import {memo, useMemo, useState, useRef, useLayoutEffect} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
@@ -65,8 +64,9 @@ const items = Array.from({length: 100}, (_, i) => ({id: i, name: `name-${i}`}));
 export default function VirtualGrid() {
   const {t} = useTranslation();
   const remSize = useRemSize();
-  const rowHeight = VIRTUAL_LAYOUT.gridCellSizeRem * remSize;
-  const columnWidth = VIRTUAL_LAYOUT.gridCellSizeRem * remSize;
+  // 网格行列均为 10rem，数字 API 使用实际 CSS 像素。
+  const rowHeight = 10 * remSize;
+  const columnWidth = 10 * remSize;
   const [wrapperRef, {height = 12, width = 12}] = useMeasure<HTMLDivElement>();
   const [method, setMethod] = useState('grid');
   const viewportRef = useRef<HTMLDivElement>(null);

@@ -14,11 +14,10 @@ import {
 } from '@tanstack/react-table';
 import {useVirtualizer} from '@tanstack/react-virtual';
 import {useRemSize} from '@/hooks/use-rem-size';
-import {designPxToRem} from '@/utils/design-size';
-import {DEFAULT_TABLE_HEIGHT, ESTIMATED_TABLE_ROW_HEIGHT_REM} from './table-layout';
 import classes from './table-div.module.less';
 import useScrollable from '@/hooks/use-scrollable';
 
+/** 列定义和列宽状态中的 size/minSize/maxSize 使用 rem 数值；height 保留 CSS 尺寸语义。 */
 type TanstackTableProps<T> = Omit<TableOptions<T>, 'getCoreRowModel'> & {
   height?: number | string;
   virtual?: boolean;
@@ -31,7 +30,7 @@ type TableBodyProps = {
 };
 
 export default function TanstackTableDiv<T>(props: TanstackTableProps<T>) {
-  const {data, columns: _columns, virtual, style, height = style?.height ?? DEFAULT_TABLE_HEIGHT} = props;
+  const {data, columns: _columns, virtual, style, height = style?.height ?? '25rem'} = props;
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const theadWrapperRef = useRef<HTMLDivElement>(null);
   const {ref: tbodyWrapperRef, isScrollable, scrollbarWidth} = useScrollable();
@@ -54,7 +53,7 @@ export default function TanstackTableDiv<T>(props: TanstackTableProps<T>) {
     return () => observer.disconnect();
   }, [virtual]);
 
-  // 列宽配置保留设计基准数值，仅在渲染时转为 rem，不修改表格内部列宽状态。
+  // 列宽直接以 rem 配置，渲染时只拼接单位，不再进行设计像素换算。
   const table = useReactTable<T>({
     state: {
       expanded,
@@ -65,6 +64,11 @@ export default function TanstackTableDiv<T>(props: TanstackTableProps<T>) {
     getExpandedRowModel: getExpandedRowModel(),
     // 若要默认全部展开，则需要加上initialState: {expanded: true},同时需要删除onExpandedChange以及state:{expanded}
     ...props,
+    defaultColumn: {
+      size: 9.375,
+      minSize: 1.25,
+      ...props.defaultColumn,
+    },
   });
 
   // 表头和表体是分开的，表头需要跟随表体滚动
@@ -91,7 +95,7 @@ export default function TanstackTableDiv<T>(props: TanstackTableProps<T>) {
                 <div
                   className={classes.th}
                   key={header.id}
-                  style={{width: designPxToRem(header.getSize()), minWidth: designPxToRem(header.getSize())}}
+                  style={{width: `${header.getSize()}rem`, minWidth: `${header.getSize()}rem`}}
                 >
                   <div>{flexRender(header.column.columnDef.header, header.getContext())}</div>
                 </div>
@@ -123,8 +127,8 @@ export default function TanstackTableDiv<T>(props: TanstackTableProps<T>) {
                       className={classes.td}
                       key={cell.id}
                       style={{
-                        width: designPxToRem(cell.column.getSize()),
-                        minWidth: designPxToRem(cell.column.getSize()),
+                        width: `${cell.column.getSize()}rem`,
+                        minWidth: `${cell.column.getSize()}rem`,
                       }}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -146,7 +150,8 @@ function VirtualTableBody({table, tbodyWrapperRef}: TableBodyProps) {
   const remSize = useRemSize();
   const rowVirtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: rows.length,
-    estimateSize: () => ESTIMATED_TABLE_ROW_HEIGHT_REM * remSize,
+    // 预估行高为 2rem，与样式中的最小行高一致；实际高度由虚拟列表测量。
+    estimateSize: () => 2 * remSize,
     getScrollElement: () => tbodyWrapperRef.current,
     measureElement:
       typeof window !== 'undefined' && navigator.userAgent.indexOf('Firefox') === -1
@@ -179,8 +184,8 @@ function VirtualTableBody({table, tbodyWrapperRef}: TableBodyProps) {
                     className={classes.td}
                     key={cell.id}
                     style={{
-                      width: designPxToRem(cell.column.getSize()),
-                      minWidth: designPxToRem(cell.column.getSize()),
+                      width: `${cell.column.getSize()}rem`,
+                      minWidth: `${cell.column.getSize()}rem`,
                     }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -201,7 +206,7 @@ function TBodyEmpty({table}: Omit<TableBodyProps, 'tbodyWrapperRef'>) {
   return (
     <>
       {table.getRowModel().rows.length === 0 && (
-        <div className="py-6" style={{width: designPxToRem(table.getTotalSize())}}>
+        <div className="py-6" style={{width: `${table.getTotalSize()}rem`}}>
           <BadEmpty text={t('common.no-data')} />
         </div>
       )}

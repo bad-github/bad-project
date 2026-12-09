@@ -1,5 +1,4 @@
 import {useRemSize} from '@/hooks/use-rem-size';
-import {VIRTUAL_LAYOUT} from '../layout';
 import {memo, useMemo, useRef, useState} from 'react';
 import {areEqual, FixedSizeList, type ListChildComponentProps} from 'react-window';
 import {useMeasure} from 'react-use';
@@ -36,8 +35,8 @@ export default function VirtualFixed() {
   const [layout, setLayout] = useState<'vertical' | 'horizontal'>('vertical');
   const itemSizeMap = useMemo(() => {
     return {
-      vertical: VIRTUAL_LAYOUT.itemHeightRem * remSize, // 垂直时每个元素的高度
-      horizontal: VIRTUAL_LAYOUT.horizontalItemWidthRem * remSize, // 水平时每个元素的宽度
+      vertical: 4 * remSize, // 垂直时每个元素的高度
+      horizontal: 8 * remSize, // 水平时每个元素的宽度
     };
   }, [remSize]);
   const heightMap = {

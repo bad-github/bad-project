@@ -1,5 +1,4 @@
 import {useRemSize} from '@/hooks/use-rem-size';
-import {TABLE_LAYOUT} from './layout';
 import {type RefObject, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   type ColumnDef,
@@ -64,7 +63,7 @@ export default function MultipleFeatureTable() {
 
   // 容器和表头高度均为实测 CSS 像素，不再乘缩放比例。
   const scrollStyle = {
-    maxHeight: height ? Math.max(0, height - headerHeight) : TABLE_LAYOUT.defaultBodyHeightRem * remSize,
+    maxHeight: height ? Math.max(0, height - headerHeight) : 25 * remSize,
     // marginRight: isScrollable ? -scrollbarWidth : 0
   };
 
@@ -77,10 +76,11 @@ export default function MultipleFeatureTable() {
     })
   );
 
+  // 列宽按 12.5rem 设置；TanStack 的列宽与拖动坐标均使用实际 CSS 像素。
   const columns = useMemo<ColumnDef<Person>[]>(() => {
     return [
       {
-        size: TABLE_LAYOUT.columnWidthRem * remSize,
+        size: 12.5 * remSize,
         id: 'firstName',
         accessorKey: 'firstName',
         header: 'First Name',
@@ -95,37 +95,37 @@ export default function MultipleFeatureTable() {
         ),
       },
       {
-        size: TABLE_LAYOUT.columnWidthRem * remSize,
+        size: 12.5 * remSize,
         id: 'lastName',
         accessorKey: 'lastName',
         header: 'Last Name',
       },
       {
-        size: TABLE_LAYOUT.columnWidthRem * remSize,
+        size: 12.5 * remSize,
         id: 'email',
         accessorKey: 'email',
         header: 'Email',
       },
       {
-        size: TABLE_LAYOUT.columnWidthRem * remSize,
+        size: 12.5 * remSize,
         id: 'age',
         accessorKey: 'age',
         header: 'Age',
       },
       {
-        size: TABLE_LAYOUT.columnWidthRem * remSize,
+        size: 12.5 * remSize,
         id: 'gender',
         accessorKey: 'gender',
         header: 'Gender',
       },
       {
-        size: TABLE_LAYOUT.columnWidthRem * remSize,
+        size: 12.5 * remSize,
         id: 'progress',
         accessorKey: 'progress',
         header: 'Progress',
       },
       {
-        size: TABLE_LAYOUT.columnWidthRem * remSize,
+        size: 12.5 * remSize,
         id: 'status',
         accessorKey: 'status',
         header: 'Status',
@@ -136,9 +136,9 @@ export default function MultipleFeatureTable() {
 
   const table = useReactTable({
     defaultColumn: {
-      size: TABLE_LAYOUT.defaultColumnWidthRem * remSize,
-      minSize: TABLE_LAYOUT.minColumnWidthRem * remSize,
-      maxSize: TABLE_LAYOUT.maxColumnWidthRem * remSize,
+      size: 6.25 * remSize,
+      minSize: 1.25 * remSize,
+      maxSize: 31.25 * remSize,
     },
     data,
     columns,

@@ -1,5 +1,4 @@
 import {useRemSize} from '@/hooks/use-rem-size';
-import {VIRTUAL_LAYOUT} from '../layout';
 import {cn} from '@badnpm/ui';
 import {useCallback, useMemo, useRef, useState} from 'react';
 import {FixedSizeList} from 'react-window';
@@ -16,6 +15,7 @@ const BATCH_SIZE = 10;
  */
 
 export default function InfiniteFixed() {
+  // 视口高度为 31.25rem、列表项高度为 4rem，传给虚拟列表时换算为实际像素。
   const remSize = useRemSize();
   const [items, setItems] = useState<(User | undefined)[]>([]);
   const [totalCount, setTotalCount] = useState<number | null>(null);
@@ -75,9 +75,9 @@ export default function InfiniteFixed() {
       >
         {({onItemsRendered, ref}) => (
           <FixedSizeList
-            height={VIRTUAL_LAYOUT.viewportHeightRem * remSize}
+            height={31.25 * remSize}
             itemCount={safeItemCount}
-            itemSize={VIRTUAL_LAYOUT.itemHeightRem * remSize}
+            itemSize={4 * remSize}
             onItemsRendered={onItemsRendered}
             ref={ref}
             width="50%"

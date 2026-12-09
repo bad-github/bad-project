@@ -1,5 +1,4 @@
 import {useRemSize} from '@/hooks/use-rem-size';
-import {VIRTUAL_LAYOUT} from '../layout';
 import {cn} from '@badnpm/ui';
 import {memo, useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {areEqual, type ListChildComponentProps, VariableSizeList} from 'react-window';
@@ -47,7 +46,8 @@ export default function VirtualVariable() {
   const remSize = useRemSize();
   const [wrapperRef, {height = 12, width}] = useMeasure<HTMLDivElement>();
   const [data, _setData] = useState(mockData2);
-  const defaultItemSize = VIRTUAL_LAYOUT.itemHeightRem * remSize;
+  // 未测量项先按 4rem 预估，缓存中的实测高度不重复缩放。
+  const defaultItemSize = 4 * remSize;
   // 缓存绑定根字号和容器宽度，缩放或换行后丢弃旧测量，未渲染项使用新预估值。
   const [cache, setCache] = useState<{remSize: number; width: number; sizes: Record<number, number>}>(() => ({
     remSize,

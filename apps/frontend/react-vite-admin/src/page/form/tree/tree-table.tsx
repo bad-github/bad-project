@@ -28,23 +28,23 @@ function TreeTable({nodes, form, expanded, setExpanded, onAddChild, onDelete}: P
   // 最小视口为 25rem；容器测量值已经是实际 CSS 像素，不重复缩放。
   const tableHeight = Math.max(remainingHeight, 25 * remSize);
   // useMeasure 的回调 ref 挂载后会触发更新，也确保公共表格内部滚动容器就绪后进入虚拟分支。
-  // 列宽保留设计基准数值，由公共表格转为 rem，此处不再乘缩放比例。
+  // 公共表格的列宽配置直接使用 rem 数值，不再乘缩放比例。
   const columns = useMemo<ColumnDef<TreeNode>[]>(
     () => [
-      {accessorKey: 'label', header: '节点', size: 250, cell: (props) => <ExpandCell {...props} />},
-      {id: 'id', header: 'ID', size: 100, cell: ({row}) => row.id},
-      {id: 'type', header: '控件类型', size: 160, accessorFn: (node) => node.control.type},
+      {accessorKey: 'label', header: '节点', size: 15.625, cell: (props) => <ExpandCell {...props} />},
+      {id: 'id', header: 'ID', size: 6.25, cell: ({row}) => row.id},
+      {id: 'type', header: '控件类型', size: 10, accessorFn: (node) => node.control.type},
       {
         id: 'control',
         header: '编辑值（必填）',
-        size: 360,
+        size: 22.5,
         // 默认行 ID 会随位置变化；节点换位后重新挂载编辑器，恢复对应节点的值。
         cell: ({row}) => <EditableCell key={row.original.id} node={row.original} form={form} />,
       },
       {
         id: 'action',
         header: '操作',
-        size: 200,
+        size: 12.5,
         cell: ({row}) => (
           <div className="flex gap-2">
             <Button

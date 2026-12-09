@@ -15,7 +15,7 @@ export default function ReactCodemirrorPage() {
     <div>
       <CodeMirror
         className={classes.editor}
-        style={{height: '100%', fontSize: 14}}
+        style={{height: '100%', fontSize: '0.875rem'}}
         theme={theme === 'light' ? vscodeLight : vscodeDark}
         extensions={[cpp()]}
         editable

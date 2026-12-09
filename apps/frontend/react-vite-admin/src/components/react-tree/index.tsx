@@ -32,9 +32,6 @@ export type ReactTreeProps<T> = {
   setFocusedData?: React.Dispatch<React.SetStateAction<T | null>>;
   setActiveData?: React.Dispatch<React.SetStateAction<T | null>>;
 };
-// 树的设计配置，单位均为 rem；传给三方数字尺寸 API 时再乘实际根字号。
-const TREE_LAYOUT = {rowHeightRem: 2, indentRem: 1, defaultHeightRem: 25} as const;
-
 function ReactTreeInner<T extends ReactTreeNode>(props: ReactTreeProps<T>, treeApiRef: React.Ref<TreeApi<T>>) {
   const {t} = useTranslation();
   const remSize = useRemSize();
@@ -121,7 +118,8 @@ function ReactTreeInner<T extends ReactTreeNode>(props: ReactTreeProps<T>, treeA
   return (
     <Tree
       className={cn('!w-full', className)}
-      rowHeight={TREE_LAYOUT.rowHeightRem * remSize}
+      // 行高 2rem、缩进 1rem；数字尺寸 API 使用实际 CSS 像素。
+      rowHeight={2 * remSize}
       // 宽度可以指定百分比，默认是300px
       /**
        * 设置数字时：宽度可以精确
@@ -135,9 +133,9 @@ function ReactTreeInner<T extends ReactTreeNode>(props: ReactTreeProps<T>, treeA
        * 高度只能是数字，默认是500。且默认开启了虚拟滚动不可关闭
        * 默认的高度一定要给较大值，因为若tree在popover中，高度需要动态计算
        */
-      height={height !== undefined && height > 0 ? height : TREE_LAYOUT.defaultHeightRem * remSize}
+      height={height !== undefined && height > 0 ? height : 25 * remSize}
       overscanCount={6}
-      indent={TREE_LAYOUT.indentRem * remSize}
+      indent={remSize}
       // 指定唯一表示，默认是id
       idAccessor="id"
       // 指定children，默认是children

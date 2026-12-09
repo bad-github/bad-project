@@ -6,9 +6,6 @@ import VirtualRenderer from './virtual-renderer';
 import {useTheme} from '@/hooks/use-theme';
 import SimpleRenderer from './simple-renderer';
 
-// 代码展示设计配置，单位 rem；CSS 和虚拟行计算共同使用，避免字号与行高脱节。
-const CODE_LAYOUT = {viewportHeightRem: 31.25, rowHeightRem: 1.5, fontSizeRem: 1} as const;
-
 // SyntaxHighlighter中render的属性
 export interface HLRendererProps {
   rows: rendererNode[];
@@ -27,8 +24,10 @@ type TProps = {
 
 export default function Highlighter(props: TProps) {
   const remSize = useRemSize();
+  // 样式与虚拟行计算共用同一行高，单位 rem。
+  const lineHeightRem = 1.5;
   // 默认视口 31.25rem，代码行高 1.5rem，数字 API 使用实际根字号换算。
-  const {data, language, isVirtual, virtualHeight = CODE_LAYOUT.viewportHeightRem * remSize, autoScrollBottom} = props;
+  const {data, language, isVirtual, virtualHeight = 31.25 * remSize, autoScrollBottom} = props;
   const {resolvedTheme: theme = 'light'} = useTheme();
   return (
     <SyntaxHighlighter
@@ -41,8 +40,8 @@ export default function Highlighter(props: TProps) {
         minWidth: '100%',
         // width: 'fit-content',
         width: '100%',
-        fontSize: `${CODE_LAYOUT.fontSizeRem}rem`,
-        lineHeight: `${CODE_LAYOUT.rowHeightRem}rem`,
+        fontSize: '1rem',
+        lineHeight: `${lineHeightRem}rem`,
         padding: 0,
         margin: 0,
       }}
@@ -54,7 +53,7 @@ export default function Highlighter(props: TProps) {
               {...props}
               height={virtualHeight}
               autoScrollBottom={autoScrollBottom}
-              rowHeight={CODE_LAYOUT.rowHeightRem * remSize}
+              rowHeight={lineHeightRem * remSize}
             />
           ) : (
             <SimpleRenderer {...props} />

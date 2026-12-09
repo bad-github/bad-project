@@ -23,9 +23,13 @@ const BaseChart = (props: TProps) => {
       chartInstance.current?.resize();
     }
 
+    // 界面缩放或侧栏变化不会触发 window.resize，需监听图表容器自身。
+    const resizeObserver = new ResizeObserver(updateSize);
+    resizeObserver.observe(chartRef.current!);
     window.addEventListener('resize', updateSize);
 
     return () => {
+      resizeObserver.disconnect();
       chartInstance.current?.dispose();
       chartInstance.current = null;
       window.removeEventListener('resize', updateSize);
