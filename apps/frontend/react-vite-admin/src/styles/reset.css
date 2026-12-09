@@ -10,7 +10,8 @@
 
   html {
     @apply font-sans;
-    font-size: 100%;
+    /* 以浏览器设置字号为基础，由用户选择界面缩放比例。 */
+    font-size: var(--app-interface-scale, 100%);
     overflow-y: hidden;
     overflow-x: auto;
     /* 舒服的中英文排版 */

@@ -1,6 +1,7 @@
 export default {
   preference: '偏好设置',
   appearance: '外观',
+  interfaceScale: '界面缩放',
   layout: '布局',
   theme: '主题',
   'toggle-theme': '切换主题',

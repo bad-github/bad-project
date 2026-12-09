@@ -4,6 +4,7 @@ import {ready} from './i18n';
 import '@/styles/index.css';
 import {observeWebVitals} from './performance/web-vitals';
 import {reportWebVital} from './performance/report-web-vital';
+
 // 首次语言加载完成后再渲染，避免页面短暂显示翻译键。
 const rootElement = document.getElementById('g-root')!;
 ready

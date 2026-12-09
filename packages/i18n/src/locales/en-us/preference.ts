@@ -1,6 +1,7 @@
 export default {
   preference: 'Preference',
   appearance: 'Appearance',
+  interfaceScale: 'Interface scale',
   layout: 'Layout',
   theme: 'Theme',
   'toggle-theme': 'Toggle Theme',

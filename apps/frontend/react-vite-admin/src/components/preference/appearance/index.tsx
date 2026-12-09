@@ -12,6 +12,8 @@ import {
   usePreference,
 } from '@badnpm/ui';
 import {useTheme} from '@/hooks/use-theme';
+import {INTERFACE_SCALE_OPTIONS} from '@/utils/interface-scale';
+import {useInterfaceScale} from '@/provider/interface-scale-context';
 
 const themes = ['light', 'dark', 'system'] as const;
 
@@ -22,6 +24,7 @@ export default function Appearance() {
   const translateLabel = (label: string) =>
     /^\d+(?:\.\d+)?$/.test(label) ? label : t(`preference.${label.toLowerCase()}`, {defaultValue: label});
   const {theme, setTheme} = useTheme();
+  const {scale, setScale} = useInterfaceScale();
   const {baseColor, theme: color, radius, setBaseColor, setTheme: setColor, setRadius} = usePreference();
   const iconMap = useMemo(() => {
     return {
@@ -148,6 +151,38 @@ export default function Appearance() {
                 )}
               >
                 {translateLabel(option.label)}
+              </Label>
+            </div>
+          ))}
+        </RadioGroup>
+      </div>
+      <div>
+        <h1 id={`${id}-interface-scale`}>{t('preference.interfaceScale')}</h1>
+        <RadioGroup
+          value={String(scale)}
+          aria-labelledby={`${id}-interface-scale`}
+          onValueChange={(value) => {
+            const option = INTERFACE_SCALE_OPTIONS.find((item) => String(item) === value);
+            if (option !== undefined) setScale(option);
+          }}
+          className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(54px,1fr))]"
+        >
+          {INTERFACE_SCALE_OPTIONS.map((option) => (
+            <div key={option}>
+              <RadioGroupItem
+                value={String(option)}
+                id={`${id}-scale-${option}`}
+                aria-label={`${option}%`}
+                className="peer sr-only"
+              />
+              <Label
+                htmlFor={`${id}-scale-${option}`}
+                className={cn(
+                  'peer-focus-visible:ring-ring flex min-h-11 cursor-pointer items-center justify-center rounded-md border py-1 peer-focus-visible:ring-2',
+                  option === scale && 'border-primary'
+                )}
+              >
+                {option}%
               </Label>
             </div>
           ))}
