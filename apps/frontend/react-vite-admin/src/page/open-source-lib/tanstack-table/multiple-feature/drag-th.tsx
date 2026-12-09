@@ -46,15 +46,19 @@ export default function DragTh({header}: {header: Header<any, unknown>}) {
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      style={{...style, width: `calc(var(--header-${header?.id}-size) * 1px)`}}
+      style={{...style, width: `var(--column-${header.column.id}-width)`}}
     >
       {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
       <div className={classes.sortIconGroup} title={getSortTitle()}>
         <button className="button-icon" disabled={!canSort} onClick={sortHandler}>
-          <ChevronUp style={{position: 'relative', top: 2, color: sortDir === 'asc' ? 'var(--primary)' : ''}} />
+          <ChevronUp
+            style={{position: 'relative', top: '0.125rem', color: sortDir === 'asc' ? 'var(--primary)' : ''}}
+          />
         </button>
         <button className="button-icon" disabled={!canSort} onClick={sortHandler}>
-          <ChevronDown style={{position: 'relative', bottom: 2, color: sortDir === 'desc' ? 'var(--primary)' : ''}} />
+          <ChevronDown
+            style={{position: 'relative', bottom: '0.125rem', color: sortDir === 'desc' ? 'var(--primary)' : ''}}
+          />
         </button>
       </div>
       {/* <button className={cn('button-icon', classes.dragIcon)} {...attributes} {...listeners}>

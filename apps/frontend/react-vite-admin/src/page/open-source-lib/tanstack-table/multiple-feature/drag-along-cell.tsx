@@ -13,15 +13,10 @@ export default function DragAlongCell({cell}: {cell: Cell<any, unknown>}) {
     position: 'relative',
     transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
     transition: 'width transform 0.2s ease-in-out',
-    width: cell.column.getSize(),
     zIndex: isDragging ? 1 : 0,
   };
   return (
-    <div
-      className={classes.td}
-      style={{...style, width: `calc(var(--col-${cell.column.id}-size) * 1px)`}}
-      ref={setNodeRef}
-    >
+    <div className={classes.td} style={{...style, width: `var(--column-${cell.column.id}-width)`}} ref={setNodeRef}>
       {flexRender(cell.column.columnDef.cell, cell.getContext())}
     </div>
   );

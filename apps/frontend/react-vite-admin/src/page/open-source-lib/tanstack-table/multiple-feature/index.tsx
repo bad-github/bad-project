@@ -1,4 +1,6 @@
-import {type RefObject, useMemo, useRef, useState} from 'react';
+import {useRemSize} from '@/hooks/use-rem-size';
+import {TABLE_LAYOUT} from './layout';
+import {type RefObject, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   type ColumnDef,
   getCoreRowModel,
@@ -38,6 +40,9 @@ import classes from './index.module.less';
  */
 
 export default function MultipleFeatureTable() {
+  const remSize = useRemSize();
+  // 维持 TanStack 原有的内部列宽状态与拖动更新顺序，所有数字尺寸都是实际 CSS 像素。
+  const previousRemSize = useRef(remSize);
   const [data, _setData] = useState(() => makeData(500, 10, 5));
   const [expanded, setExpanded] = useState({});
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -46,9 +51,20 @@ export default function MultipleFeatureTable() {
   const tbodyScrollXRef = useRef<HTMLDivElement>(null);
   const theadWrapperRef = useRef<HTMLDivElement>(null);
 
-  // 表体滚动的最大距离必须设置
+  const [headerHeight, setHeaderHeight] = useState(0);
+  useLayoutEffect(() => {
+    const header = theadWrapperRef.current;
+    if (!header) return;
+    const update = () => setHeaderHeight(header.getBoundingClientRect().height);
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    update();
+    return () => observer.disconnect();
+  }, []);
+
+  // 容器和表头高度均为实测 CSS 像素，不再乘缩放比例。
   const scrollStyle = {
-    maxHeight: height ? height - 32 : 400,
+    maxHeight: height ? Math.max(0, height - headerHeight) : TABLE_LAYOUT.defaultBodyHeightRem * remSize,
     // marginRight: isScrollable ? -scrollbarWidth : 0
   };
 
@@ -64,7 +80,7 @@ export default function MultipleFeatureTable() {
   const columns = useMemo<ColumnDef<Person>[]>(() => {
     return [
       {
-        size: 200,
+        size: TABLE_LAYOUT.columnWidthRem * remSize,
         id: 'firstName',
         accessorKey: 'firstName',
         header: 'First Name',
@@ -79,49 +95,50 @@ export default function MultipleFeatureTable() {
         ),
       },
       {
-        size: 200,
+        size: TABLE_LAYOUT.columnWidthRem * remSize,
         id: 'lastName',
         accessorKey: 'lastName',
         header: 'Last Name',
       },
       {
-        size: 200,
+        size: TABLE_LAYOUT.columnWidthRem * remSize,
         id: 'email',
         accessorKey: 'email',
         header: 'Email',
       },
       {
-        size: 200,
+        size: TABLE_LAYOUT.columnWidthRem * remSize,
         id: 'age',
         accessorKey: 'age',
         header: 'Age',
       },
       {
-        size: 200,
+        size: TABLE_LAYOUT.columnWidthRem * remSize,
         id: 'gender',
         accessorKey: 'gender',
         header: 'Gender',
       },
       {
-        size: 200,
+        size: TABLE_LAYOUT.columnWidthRem * remSize,
         id: 'progress',
         accessorKey: 'progress',
         header: 'Progress',
       },
       {
-        size: 200,
+        size: TABLE_LAYOUT.columnWidthRem * remSize,
         id: 'status',
         accessorKey: 'status',
         header: 'Status',
       },
     ];
-  }, []);
+  }, [remSize]);
   const [columnOrder, setColumnOrder] = useState<string[]>(columns.map((c) => c.id!));
 
   const table = useReactTable({
     defaultColumn: {
-      size: 100,
-      maxSize: 500,
+      size: TABLE_LAYOUT.defaultColumnWidthRem * remSize,
+      minSize: TABLE_LAYOUT.minColumnWidthRem * remSize,
+      maxSize: TABLE_LAYOUT.maxColumnWidthRem * remSize,
     },
     data,
     columns,
@@ -142,19 +159,21 @@ export default function MultipleFeatureTable() {
     getSortedRowModel: getSortedRowModel(),
   });
 
-  const columnSizingInfo = table.options.state?.columnSizingInfo;
-  const columnSizing = table.options.state?.columnSizing;
+  // 仅在根字号变化时缩放用户已调整的列宽；普通拖动继续使用原有内部更新逻辑。
+  // 默认列宽由 columns 中的 rem 设计配置生成，不在此重复缩放。
+  useLayoutEffect(() => {
+    const ratio = remSize / previousRemSize.current;
+    previousRemSize.current = remSize;
+    if (ratio === 1) return;
+    table.setColumnSizing((sizes) => Object.fromEntries(Object.entries(sizes).map(([id, size]) => [id, size * ratio])));
+  }, [remSize, table]);
 
-  const columnSizeVars = useMemo(() => {
-    const headers = table.getFlatHeaders();
-    const colSizes: {[key: string]: number} = {};
-    for (let i = 0; i < headers.length; i++) {
-      const header = headers[i]!;
-      colSizes[`--header-${header.id}-size`] = header.getSize();
-      colSizes[`--col-${header.column.id}-size`] = header.column.getSize();
-    }
-    return colSizes;
-  }, [columnSizingInfo, columnSizing]);
+  // 表头和单元格共享同一个列宽变量，不能分别换算或缓存稳定 table 引用的旧尺寸。
+  // 这些值已是实际 CSS 像素，拖动位移和总宽度使用相同坐标单位。
+  const columnSizeVars: Record<string, string> = {};
+  for (const column of table.getAllLeafColumns()) {
+    columnSizeVars[`--column-${column.id}-width`] = `${column.getSize()}px`;
+  }
 
   // 表头和表体是分开的，表头需要跟随表体滚动
   const handleBodyScroll = () => {
