@@ -1,4 +1,6 @@
-import {memo, useEffect, useMemo, useRef, useState} from 'react';
+import {useRemSize} from '@/hooks/use-rem-size';
+import {VIRTUAL_LAYOUT} from '../layout';
+import {memo, useMemo, useRef, useState} from 'react';
 import {areEqual, FixedSizeList, type ListChildComponentProps} from 'react-window';
 import {useMeasure} from 'react-use';
 import {mockData1} from '../tool';
@@ -27,28 +29,25 @@ const Row = memo((props: ListChildComponentProps) => {
 
 export default function VirtualFixed() {
   const {t} = useTranslation();
+  const remSize = useRemSize();
   const [wrapperRef, {height = 12, width = 12}] = useMeasure<HTMLDivElement>();
   const [data, _setData] = useState(mockData1);
   const listRef = useRef<FixedSizeList>(null);
   const [layout, setLayout] = useState<'vertical' | 'horizontal'>('vertical');
   const itemSizeMap = useMemo(() => {
     return {
-      vertical: 64, // 垂直时每个元素的高度
-      horizontal: 128, // 水平时每个元素的宽度
+      vertical: VIRTUAL_LAYOUT.itemHeightRem * remSize, // 垂直时每个元素的高度
+      horizontal: VIRTUAL_LAYOUT.horizontalItemWidthRem * remSize, // 水平时每个元素的宽度
     };
-  }, []);
+  }, [remSize]);
   const heightMap = {
-    vertical: height, // 垂直时虚拟列表的高度
-    horizontal: '20%', // 水平时虚拟列表的高度
+    vertical: height,
+    horizontal: '20%',
   };
   const widthMap = {
-    vertical: '50%', // 垂直时虚拟列表的宽度
-    horizontal: width, // 水平时虚拟列表的宽度
+    vertical: '50%',
+    horizontal: width,
   };
-
-  useEffect(() => {
-    // setWidthMap({...widthMap, horizontal: width});
-  }, [width]);
 
   return (
     <div>
@@ -73,7 +72,9 @@ export default function VirtualFixed() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center">
               {layout === 'vertical' ? t('lib.vertical') : t('lib.horizontal')}&nbsp;
+              {/* 库中的轨道为固定 px、滑块为 rem；在应用侧统一轨道单位，避免放大后滑块越界。 */}
               <Switch
+                className="data-[size=default]:h-[1.15rem] data-[size=default]:w-8"
                 checked={layout === 'vertical'}
                 onCheckedChange={(v) => setLayout(v ? 'vertical' : 'horizontal')}
               />
@@ -81,6 +82,7 @@ export default function VirtualFixed() {
             <Button onClick={() => listRef?.current?.scrollToItem(99, 'start')}>
               {t('lib.scrollToNum', {num: 100})}
             </Button>
+            {/* 此按钮演示滚动固定 CSS 像素距离，保留示例语义，不参与界面尺寸换算。 */}
             <Button onClick={() => listRef?.current?.scrollTo(256)}>{t('lib.scrollPx', {value: '256px'})}</Button>
           </div>
         </div>

@@ -87,7 +87,7 @@ export default function BasicForm() {
     <div className="@container/basic-form flex h-full min-h-0 w-full flex-col gap-5 overflow-hidden! p-4 md:p-6">
       {/* Provider 只共享 RHF 方法，不生成 HTML form；子组件用 useFormContext 取同一个实例。 */}
       <FormProvider {...form}>
-        <div className="grid min-h-0 flex-1 grid-rows-[repeat(2,minmax(0,1fr))] @4xl/basic-form:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] @4xl/basic-form:grid-rows-[minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-1 grid-rows-[repeat(2,minmax(0,1fr))] @4xl/basic-form:grid-cols-[minmax(0,1fr)_minmax(18.75rem,22.5rem)] @4xl/basic-form:grid-rows-[minmax(0,1fr)]">
           <form
             // 关闭浏览器内置校验提示，错误统一交给 RHF；不会关闭 RHF 的 rules。
             noValidate

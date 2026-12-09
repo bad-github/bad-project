@@ -107,7 +107,7 @@ export default function AdvancedForm() {
   return (
     <div className="@container/advanced-form flex h-full min-h-0 w-full flex-col overflow-hidden! p-4 md:p-6">
       <FormProvider {...form}>
-        <div className="grid min-h-0 flex-1 grid-rows-[repeat(2,minmax(0,1fr))] @4xl/advanced-form:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] @4xl/advanced-form:grid-rows-[minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-1 grid-rows-[repeat(2,minmax(0,1fr))] @4xl/advanced-form:grid-cols-[minmax(0,1fr)_minmax(18.75rem,22.5rem)] @4xl/advanced-form:grid-rows-[minmax(0,1fr)]">
           <form
             noValidate
             onSubmit={(event) => {

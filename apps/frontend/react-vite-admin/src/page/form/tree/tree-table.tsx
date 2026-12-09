@@ -1,4 +1,5 @@
 import {memo, useMemo, type Dispatch, type SetStateAction} from 'react';
+import {useRemSize} from '@/hooks/use-rem-size';
 import {useMeasure} from 'react-use';
 import type {UseFormReturn} from 'react-hook-form';
 import type {ColumnDef, ExpandedState} from '@tanstack/react-table';
@@ -23,9 +24,11 @@ function TreeTable({nodes, form, expanded, setExpanded, onAddChild, onDelete}: P
   // useMeasure 通过 ResizeObserver 监听此区域：工具栏换行、提交结果展开和窗口缩放都会更新。
   // 不测量表格自身，避免“表格高度影响测量 -> 再缩小表格”的尺寸反馈循环。
   const [measureRef, {height: remainingHeight}] = useMeasure<HTMLDivElement>();
-  // 400px 是最小视口：剩余 450px 就使用 450px，空间不足时由页面滚动承载溢出内容。
-  const tableHeight = Math.max(remainingHeight, 400);
+  const remSize = useRemSize();
+  // 最小视口为 25rem；容器测量值已经是实际 CSS 像素，不重复缩放。
+  const tableHeight = Math.max(remainingHeight, 25 * remSize);
   // useMeasure 的回调 ref 挂载后会触发更新，也确保公共表格内部滚动容器就绪后进入虚拟分支。
+  // 列宽保留设计基准数值，由公共表格转为 rem，此处不再乘缩放比例。
   const columns = useMemo<ColumnDef<TreeNode>[]>(
     () => [
       {accessorKey: 'label', header: '节点', size: 250, cell: (props) => <ExpandCell {...props} />},

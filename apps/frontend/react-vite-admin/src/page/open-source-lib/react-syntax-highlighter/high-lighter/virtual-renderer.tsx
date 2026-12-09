@@ -5,7 +5,7 @@ import type {HLRendererProps} from './index';
 
 type TVirtual = {
   rowHeight: number; // 每一行高度
-  height?: number;
+  height: number;
   overscanCount?: number;
   autoScrollBottom?: boolean; // 是否自动滚动到底部
 };
@@ -13,14 +13,14 @@ type TVirtual = {
 const Row = ({index, style, rows, stylesheet, useInlineStyles}: ListChildComponentProps & HLRendererProps) => {
   const row = useMemo(() => rows[index], [rows, index]);
   return (
-    <div style={{...style, padding: '0 12px', display: 'flex', alignItems: 'center'}}>
+    <div style={{...style, padding: '0 0.75rem', display: 'flex', alignItems: 'center'}}>
       {createElement({key: index, node: row, stylesheet, useInlineStyles})}
     </div>
   );
 };
 
 const VirtualRenderer = (props: HLRendererProps & TVirtual) => {
-  const {rows, stylesheet, useInlineStyles, rowHeight, overscanCount = 16, height = 500} = props;
+  const {rows, stylesheet, useInlineStyles, rowHeight, overscanCount = 16, height} = props;
 
   // const listRef = useListRef(null);
 

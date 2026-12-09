@@ -1,4 +1,6 @@
-import {memo, useMemo, useState} from 'react';
+import {useRemSize} from '@/hooks/use-rem-size';
+import {VIRTUAL_LAYOUT} from '../layout';
+import {memo, useMemo, useState, useRef, useLayoutEffect} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   areEqual,
@@ -56,14 +58,28 @@ const ListRow = memo((props: ListChildComponentProps & {columnCount: number; col
  * rowHeight:行高
  * columnWidth:列宽
  */
-const rowHeight = 160;
-const columnWidth = 160;
+// 网格行高和列宽使用同一 rem 设计规格。
 const minColumnCount = 3;
 const items = Array.from({length: 100}, (_, i) => ({id: i, name: `name-${i}`}));
 
 export default function VirtualGrid() {
   const {t} = useTranslation();
+  const remSize = useRemSize();
+  const rowHeight = VIRTUAL_LAYOUT.gridCellSizeRem * remSize;
+  const columnWidth = VIRTUAL_LAYOUT.gridCellSizeRem * remSize;
   const [wrapperRef, {height = 12, width = 12}] = useMeasure<HTMLDivElement>();
+  const [method, setMethod] = useState('grid');
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
+  useLayoutEffect(() => {
+    const element = viewportRef.current;
+    if (!element) return;
+    const update = () => setScrollbarWidth(element.offsetWidth - element.clientWidth);
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    update();
+    return () => observer.disconnect();
+  }, [method]);
   const options = useMemo(() => {
     return [
       {key: 'grid', label: t('lib.grid')},
@@ -72,11 +88,10 @@ export default function VirtualGrid() {
     ];
   }, [t]);
 
-  const [method, setMethod] = useState(options[0].key);
   const columnCount = useMemo(() => {
-    // -8 滚动条的宽度
-    return Math.max(Math.floor((width - 8) / columnWidth), minColumnCount);
-  }, [width]);
+    // 扣除原生滚动条的实测宽度，不假定操作系统使用固定宽度。
+    return Math.max(Math.floor((width - scrollbarWidth) / columnWidth), minColumnCount);
+  }, [width, scrollbarWidth, columnWidth]);
 
   const gridItems = useMemo(() => {
     // 转为二维数组，需要加逗号防止TS解析为JSX
@@ -99,6 +114,7 @@ export default function VirtualGrid() {
       <div className="min-w-100 flex-1" ref={wrapperRef}>
         {method === 'list to grid' ? (
           <FixedSizeList
+            outerRef={viewportRef}
             layout="vertical"
             width="100%"
             overscanCount={2}
@@ -111,6 +127,7 @@ export default function VirtualGrid() {
           </FixedSizeList>
         ) : (
           <FixedSizeGrid
+            outerRef={viewportRef}
             itemData={gridItems}
             height={height}
             width={width}

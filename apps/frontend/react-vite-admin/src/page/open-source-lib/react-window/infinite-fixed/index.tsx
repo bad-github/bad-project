@@ -1,3 +1,5 @@
+import {useRemSize} from '@/hooks/use-rem-size';
+import {VIRTUAL_LAYOUT} from '../layout';
 import {cn} from '@badnpm/ui';
 import {useCallback, useMemo, useRef, useState} from 'react';
 import {FixedSizeList} from 'react-window';
@@ -6,7 +8,6 @@ import {debounce} from 'lodash-es';
 import {getTodoData} from '../api';
 import type {User} from '@workspace/mock';
 
-const ITEM_HEIGHT = 64;
 const BATCH_SIZE = 10;
 
 /**
@@ -15,6 +16,7 @@ const BATCH_SIZE = 10;
  */
 
 export default function InfiniteFixed() {
+  const remSize = useRemSize();
   const [items, setItems] = useState<(User | undefined)[]>([]);
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const loadingSet = useRef<Set<string>>(new Set());
@@ -73,9 +75,9 @@ export default function InfiniteFixed() {
       >
         {({onItemsRendered, ref}) => (
           <FixedSizeList
-            height={500}
+            height={VIRTUAL_LAYOUT.viewportHeightRem * remSize}
             itemCount={safeItemCount}
-            itemSize={ITEM_HEIGHT}
+            itemSize={VIRTUAL_LAYOUT.itemHeightRem * remSize}
             onItemsRendered={onItemsRendered}
             ref={ref}
             width="50%"

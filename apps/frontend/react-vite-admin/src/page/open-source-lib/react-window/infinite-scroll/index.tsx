@@ -58,6 +58,7 @@ export default function InfiniteScroll() {
          * 该元素距离视口128px时：entries[0].isIntersecting=true
          * 注意是相对于视口的，若观察的元素有父容器且有滚动条，不会生效。需要将root设置为父容器
          */
+        // 预加载的视口距离，不是视觉布局尺寸，保留实际 CSS 像素。
         rootMargin: '128px',
       }
     );
