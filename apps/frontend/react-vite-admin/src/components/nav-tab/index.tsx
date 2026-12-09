@@ -201,7 +201,7 @@ export default function NavTab({fullScreenRef: _}: {fullScreenRef?: React.RefObj
   };
 
   return (
-    <div className="shadow-accent relative flex h-[36px] w-full items-center shadow-lg/70">
+    <div className="shadow-accent relative flex h-9 w-full items-center shadow-lg/70">
       {/* 下边框 */}
       <span className="bg-border absolute right-0 bottom-0 left-0 z-10 h-[1px]"></span>
       {/* 左按钮 */}
@@ -223,7 +223,7 @@ export default function NavTab({fullScreenRef: _}: {fullScreenRef?: React.RefObj
               <ActionMenu key={v.key} index={i} tab={v} handleCloseTab={handleCloseTab}>
                 <div
                   className={cn(
-                    'text-muted-foreground relative flex max-w-[160px] flex-shrink-0 cursor-pointer items-center border-r pr-6 pl-4 transition-colors duration-300',
+                    'text-muted-foreground relative flex max-w-40 flex-shrink-0 cursor-pointer items-center border-r pr-6 pl-4 transition-colors duration-300',
                     'group/tab',
                     'hover:bg-muted hover:border-r-transparent',
                     activeIndex === i && 'text-foreground'
@@ -254,10 +254,10 @@ export default function NavTab({fullScreenRef: _}: {fullScreenRef?: React.RefObj
                   {tabs.length > 1 && (
                     <>
                       {v.isPin ? (
-                        <PinIcon size={12} className="absolute top-1/2 right-1.5 shrink-0 -translate-y-1/2" />
+                        <PinIcon size="0.75rem" className="absolute top-1/2 right-1.5 shrink-0 -translate-y-1/2" />
                       ) : (
                         <XIcon
-                          size={12}
+                          size="0.75rem"
                           className={cn(
                             'top-1/2 right-1.5 hidden shrink-0 -translate-y-1/2 group-hover/tab:absolute group-hover/tab:block',
                             activeIndex === i && 'absolute block'
@@ -282,7 +282,7 @@ export default function NavTab({fullScreenRef: _}: {fullScreenRef?: React.RefObj
       )}
       <span className="flex h-full w-16 shrink-0 items-center justify-center border-l">
         <FullscreenIcon
-          size={18}
+          size="1.125rem"
           className="cursor-pointer"
           // 若使用浏览器全屏API，任何需要弹出的层（Select, Modal, Message, Tooltip）都必须挂载到全屏元素内部，否则它们会被挡在全屏层“下面
           // onClick={() => {

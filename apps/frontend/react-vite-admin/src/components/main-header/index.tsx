@@ -26,7 +26,7 @@ export default function MainHeader(props: TProps) {
   return (
     <div
       className={cn(
-        '@container/main-header flex h-[48px] shrink-0 items-center gap-2 overflow-hidden border-b px-2',
+        '@container/main-header flex h-12 shrink-0 items-center gap-2 overflow-hidden border-b px-2',
         className
       )}
     >

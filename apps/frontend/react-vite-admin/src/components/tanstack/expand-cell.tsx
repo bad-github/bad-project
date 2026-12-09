@@ -37,7 +37,7 @@ export default function ExpandCell(props: TProps) {
   };
 
   return (
-    <div style={{paddingLeft: `${row.depth * 16}px`, display: 'flex', alignItems: 'center', gap: 4}}>
+    <div style={{paddingLeft: `${row.depth}rem`, display: 'flex', alignItems: 'center', gap: '0.25rem'}}>
       {row.getCanExpand() ? (
         <button type="button" disabled={rowId ? loadingMap.get(rowId) : false} onClick={(e) => handleToggle(e, row)}>
           {rowId && loadingMap.get(rowId) ? <LoadingArea /> : row.getIsExpanded() ? <ChevronDown /> : <ChevronRight />}

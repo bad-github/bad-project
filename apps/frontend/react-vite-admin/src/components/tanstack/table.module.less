@@ -1,3 +1,5 @@
+// 设计尺寸使用 rem；2rem 最小行高与 table-layout.ts 的虚拟行预估值保持一致。
+// 细边框、原生滚动条尺寸和运行时测量值保留 CSS px。
 .tableContainer {
   display: inline-grid;
   max-width: 100%;
@@ -21,8 +23,8 @@
           background-color: var(--muted);
           border-top: 1px solid var(--border);
           border-bottom: 1px solid var(--border);
-          min-height: 32px;
-          padding: 4px 6px;
+          min-height: 2rem;
+          padding: 0.25rem 0.375rem;
           border-left: 1px solid var(--border);
           &:last-child {
             border-right: 1px solid var(--border);
@@ -37,8 +39,8 @@
         .td {
           border-bottom: 1px solid var(--border);
           border-left: 1px solid var(--border);
-          min-height: 32px;
-          padding: 4px 6px;
+          min-height: 2rem;
+          padding: 0.25rem 0.375rem;
           text-overflow: ellipsis;
           overflow: hidden;
           white-space: nowrap;

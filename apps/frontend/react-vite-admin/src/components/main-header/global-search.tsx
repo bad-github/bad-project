@@ -21,7 +21,10 @@ import {
 import useTabStore from '@/store/tab-store';
 import {buildRouteSearchItems, filterRouteSearchItems} from './route-search';
 
-export default function GlobalSearch({compact = false, className}: {
+export default function GlobalSearch({
+  compact = false,
+  className,
+}: {
   /**
    * 是否使用紧凑触发按钮，默认 false。
    * true：仅显示搜索图标；false：显示图标、搜索文字和快捷键。
@@ -90,7 +93,7 @@ export default function GlobalSearch({compact = false, className}: {
         onOpenChange={handleOpenChange}
         title={t('search.title')}
         description={t('search.description')}
-        className="top-[15%] w-[min(92vw,720px)] max-w-none gap-0 sm:w-[min(90vw,720px)] sm:max-w-5xl"
+        className="top-[15%] w-[min(92vw,45rem)] max-w-none gap-0 sm:w-[min(90vw,45rem)] sm:max-w-5xl"
       >
         <Command
           aria-label={t('search.title')}

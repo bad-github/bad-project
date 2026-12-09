@@ -45,7 +45,7 @@ export default function Appearance() {
             const next = themes.find((v) => v === value);
             if (next) setTheme(next);
           }}
-          className="mt-2 grid grid-cols-3 gap-4 max-sm:grid-cols-[repeat(auto-fit,minmax(54px,1fr))]"
+          className="mt-2 grid grid-cols-3 gap-4 max-sm:grid-cols-[repeat(auto-fit,minmax(3.375rem,1fr))]"
         >
           {themes.map((v) => (
             <div key={v} className="text-center">
@@ -58,7 +58,7 @@ export default function Appearance() {
               <Label
                 htmlFor={`${id}-theme-${v}`}
                 className={cn(
-                  'peer-focus-visible:ring-ring flex h-[48px] cursor-pointer justify-center rounded-md border peer-focus-visible:ring-2',
+                  'peer-focus-visible:ring-ring flex h-12 cursor-pointer justify-center rounded-md border peer-focus-visible:ring-2',
                   v !== theme && 'hover-animated-border',
                   v === theme && 'border-primary'
                 )}
@@ -98,7 +98,7 @@ export default function Appearance() {
             value={group.value}
             aria-label={group.title}
             onValueChange={group.onChange}
-            className="mt-2 grid grid-cols-3 gap-4 max-sm:grid-cols-[repeat(auto-fit,minmax(54px,1fr))]"
+            className="mt-2 grid grid-cols-3 gap-4 max-sm:grid-cols-[repeat(auto-fit,minmax(3.375rem,1fr))]"
           >
             {group.options.map((option) => (
               <div key={option.value} className="text-center">
@@ -111,7 +111,7 @@ export default function Appearance() {
                 <Label
                   htmlFor={`${id}-${group.key}-${option.value}`}
                   className={cn(
-                    'peer-focus-visible:ring-ring flex h-[48px] cursor-pointer justify-center rounded-md border peer-focus-visible:ring-2',
+                    'peer-focus-visible:ring-ring flex h-12 cursor-pointer justify-center rounded-md border peer-focus-visible:ring-2',
                     option.value !== group.value && 'hover-animated-border',
                     option.value === group.value && 'border-primary'
                   )}
@@ -133,7 +133,7 @@ export default function Appearance() {
             const option = RADIUS_OPTIONS.find((item) => item.value === value);
             if (option) setRadius(option.value);
           }}
-          className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(54px,1fr))]"
+          className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(3.375rem,1fr))]"
         >
           {RADIUS_OPTIONS.map((option) => (
             <div key={option.value}>
@@ -165,7 +165,7 @@ export default function Appearance() {
             const option = INTERFACE_SCALE_OPTIONS.find((item) => String(item) === value);
             if (option !== undefined) setScale(option);
           }}
-          className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(54px,1fr))]"
+          className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(3.375rem,1fr))]"
         >
           {INTERFACE_SCALE_OPTIONS.map((option) => (
             <div key={option}>

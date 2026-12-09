@@ -1,7 +1,7 @@
 import {useTranslation} from 'react-i18next';
 
 import {BadEmpty} from '@badnpm/ui';
-import React, {useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   type ExpandedState,
   type Row,
@@ -13,6 +13,9 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import {useVirtualizer} from '@tanstack/react-virtual';
+import {useRemSize} from '@/hooks/use-rem-size';
+import {designPxToRem} from '@/utils/design-size';
+import {DEFAULT_TABLE_HEIGHT, ESTIMATED_TABLE_ROW_HEIGHT_REM} from './table-layout';
 import classes from './table.module.less';
 
 type TanstackTableProps<T> = Omit<TableOptions<T>, 'getCoreRowModel'> & {
@@ -27,7 +30,7 @@ type TableBodyProps = {
 };
 
 export default function TanstackTable<T>(props: TanstackTableProps<T>) {
-  const {data, columns: _columns, virtual, style, height = style?.height || 400} = props;
+  const {data, columns: _columns, virtual, style, height = style?.height ?? DEFAULT_TABLE_HEIGHT} = props;
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState<ExpandedState>({});
 
@@ -38,6 +41,7 @@ export default function TanstackTable<T>(props: TanstackTableProps<T>) {
     return {};
   }, [style, virtual, height, data.length]);
 
+  // 列宽配置保留设计基准数值，仅在渲染时转为 rem，不修改表格内部列宽状态。
   const table = useReactTable<T>({
     state: {
       expanded,
@@ -60,7 +64,7 @@ export default function TanstackTable<T>(props: TanstackTableProps<T>) {
                   <th
                     className={classes.th}
                     key={header.id}
-                    style={{width: header.getSize(), minWidth: header.getSize()}}
+                    style={{width: designPxToRem(header.getSize()), minWidth: designPxToRem(header.getSize())}}
                   >
                     <div>{flexRender(header.column.columnDef.header, header.getContext())}</div>
                   </th>
@@ -69,7 +73,7 @@ export default function TanstackTable<T>(props: TanstackTableProps<T>) {
             </tr>
           ))}
         </thead>
-        {virtual && tableContainerRef.current ? (
+        {virtual ? (
           <VirtualTableBody table={table} tableContainerRef={tableContainerRef} />
         ) : (
           <TableBody table={table} />
@@ -92,7 +96,10 @@ function TableBody({table}: Omit<TableBodyProps, 'tableContainerRef'>) {
                   <td
                     className={classes.td}
                     key={cell.id}
-                    style={{width: cell.column.getSize(), minWidth: cell.column.getSize()}}
+                    style={{
+                      width: designPxToRem(cell.column.getSize()),
+                      minWidth: designPxToRem(cell.column.getSize()),
+                    }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
@@ -109,9 +116,10 @@ function TableBody({table}: Omit<TableBodyProps, 'tableContainerRef'>) {
 
 function VirtualTableBody({table, tableContainerRef}: TableBodyProps) {
   const {rows} = table.getRowModel();
+  const remSize = useRemSize();
   const rowVirtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: rows.length,
-    estimateSize: () => 32,
+    estimateSize: () => ESTIMATED_TABLE_ROW_HEIGHT_REM * remSize,
     getScrollElement: () => tableContainerRef.current,
     measureElement:
       typeof window !== 'undefined' && navigator.userAgent.indexOf('Firefox') === -1
@@ -119,6 +127,11 @@ function VirtualTableBody({table, tableContainerRef}: TableBodyProps) {
         : undefined,
     overscan: 0,
   });
+
+  // 根字号变化后清除旧的像素测量缓存，重新计算虚拟行的位置。
+  useEffect(() => {
+    rowVirtualizer.measure();
+  }, [remSize, rowVirtualizer]);
 
   return (
     <>
@@ -138,7 +151,10 @@ function VirtualTableBody({table, tableContainerRef}: TableBodyProps) {
                   <td
                     className={classes.td}
                     key={cell.id}
-                    style={{width: cell.column.getSize(), minWidth: cell.column.getSize()}}
+                    style={{
+                      width: designPxToRem(cell.column.getSize()),
+                      minWidth: designPxToRem(cell.column.getSize()),
+                    }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
@@ -159,7 +175,7 @@ function TBodyEmpty({table}: Omit<TableBodyProps, 'tableContainerRef'>) {
     <>
       {table.getRowModel().rows.length === 0 && (
         <tbody className={classes.tbody}>
-          <tr style={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: 120}}>
+          <tr style={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '7.5rem'}}>
             <BadEmpty text={t('common.no-data')} />
           </tr>
         </tbody>

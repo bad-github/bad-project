@@ -10,11 +10,13 @@ import {useDynamicTree} from './use-dynamic-tree';
 import TreeNode from './tree-node';
 import type {ReactTreeNode} from './types';
 import {useTranslation} from 'react-i18next';
+import {useRemSize} from '@/hooks/use-rem-size';
 export type {ReactTreeLocale} from './locale';
 export type {ReactTreeNode} from './types';
 
 export type ReactTreeProps<T> = {
   data: readonly T[];
+  /** 调用方传入的实际 CSS 像素高度（例如容器测量值），不再乘缩放比例。 */
   height?: number;
   locale?: Partial<ReactTreeLocale>;
   className?: string;
@@ -30,8 +32,12 @@ export type ReactTreeProps<T> = {
   setFocusedData?: React.Dispatch<React.SetStateAction<T | null>>;
   setActiveData?: React.Dispatch<React.SetStateAction<T | null>>;
 };
+// 树的设计配置，单位均为 rem；传给三方数字尺寸 API 时再乘实际根字号。
+const TREE_LAYOUT = {rowHeightRem: 2, indentRem: 1, defaultHeightRem: 25} as const;
+
 function ReactTreeInner<T extends ReactTreeNode>(props: ReactTreeProps<T>, treeApiRef: React.Ref<TreeApi<T>>) {
   const {t} = useTranslation();
+  const remSize = useRemSize();
   const text: ReactTreeLocale = {
     ...defaultTreeLocale,
     ...Object.fromEntries(
@@ -42,7 +48,7 @@ function ReactTreeInner<T extends ReactTreeNode>(props: ReactTreeProps<T>, treeA
   const {
     data,
     className,
-    height = 400,
+    height,
     openByDefault = true,
     searchTerm,
     disableMultiSelection,
@@ -90,7 +96,7 @@ function ReactTreeInner<T extends ReactTreeNode>(props: ReactTreeProps<T>, treeA
     const style = {
       top: mouse.y,
       left: mouse.x,
-      transform: 'translate(12px, 50%)', // 到鼠标右下方位置
+      transform: 'translate(0.75rem, 50%)', // 到鼠标右下方位置
       zIndex: 1000,
     };
     const classes =
@@ -115,7 +121,7 @@ function ReactTreeInner<T extends ReactTreeNode>(props: ReactTreeProps<T>, treeA
   return (
     <Tree
       className={cn('!w-full', className)}
-      rowHeight={32}
+      rowHeight={TREE_LAYOUT.rowHeightRem * remSize}
       // 宽度可以指定百分比，默认是300px
       /**
        * 设置数字时：宽度可以精确
@@ -129,9 +135,9 @@ function ReactTreeInner<T extends ReactTreeNode>(props: ReactTreeProps<T>, treeA
        * 高度只能是数字，默认是500。且默认开启了虚拟滚动不可关闭
        * 默认的高度一定要给较大值，因为若tree在popover中，高度需要动态计算
        */
-      height={height > 0 ? height : 400}
+      height={height !== undefined && height > 0 ? height : TREE_LAYOUT.defaultHeightRem * remSize}
       overscanCount={6}
-      indent={16}
+      indent={TREE_LAYOUT.indentRem * remSize}
       // 指定唯一表示，默认是id
       idAccessor="id"
       // 指定children，默认是children

@@ -117,7 +117,7 @@ export default function ActionMenu(props: TProps) {
   return (
     <ContextMenu>
       <ContextMenuTrigger render={children} />
-      <ContextMenuContent className="w-[150px]">
+      <ContextMenuContent className="w-[9.375rem]">
         {menus.map((v) => (
           <Fragment key={v.label}>
             <ContextMenuItem
