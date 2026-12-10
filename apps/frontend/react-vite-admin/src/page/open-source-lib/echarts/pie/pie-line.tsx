@@ -1,14 +1,39 @@
 import {useEffect, useRef} from 'react';
 import useEcharts from '@/hooks/use-echarts';
 import {options2} from './tool';
+import {useRemSize} from '@/hooks/use-rem-size';
 
 export default function PieLine() {
+  const remSize = useRemSize();
   const {instance, version, chartRef, setOptions} = useEcharts();
   const lastHighlightIndex = useRef<number[]>([]);
 
   useEffect(() => {
-    setOptions(options2);
-  }, []);
+    if (!instance) return;
+    const scaledOptions = options2(remSize) as any;
+    // 实例首次使用完整配置；后续缩放只提交样式，避免重复初始化和覆盖联动状态。
+    if (!instance.getOption()) {
+      setOptions(scaledOptions);
+      return;
+    }
+    // 缩放只更新样式，不重新提交饼图的 encode、formatter 与数据，保留当前联动维度。
+    setOptions({
+      textStyle: scaledOptions.textStyle,
+      legend: scaledOptions.legend,
+      tooltip: scaledOptions.tooltip,
+      grid: scaledOptions.grid,
+      xAxis: scaledOptions.xAxis,
+      yAxis: scaledOptions.yAxis,
+      series: scaledOptions.series.map((series: any) => ({
+        symbolSize: series.symbolSize,
+        lineStyle: series.lineStyle,
+        emphasis: series.emphasis,
+        selectedOffset: series.selectedOffset,
+        labelLine: series.labelLine,
+        ...(series.label ? {label: {fontSize: series.label.fontSize}} : {}),
+      })),
+    });
+  }, [instance, remSize]);
 
   useEffect(() => {
     if (!instance) return;

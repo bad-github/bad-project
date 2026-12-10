@@ -1,12 +1,18 @@
 import type {EChartsOption} from 'echarts';
 
-export const options1: EChartsOption = {
+// 百分比位置和半径继续按容器计算；数字视觉尺寸随实际根字号变化。
+export const options1 = (remSize: number): EChartsOption => ({
+  textStyle: {fontSize: 0.75 * remSize},
   title: {
+    textStyle: {fontSize: 1.125 * remSize},
+    padding: 0.3125 * remSize,
     text: 'Referer of a Website',
     left: '2%',
-    top: 12,
+    top: 0.75 * remSize,
   },
   tooltip: {
+    textStyle: {fontSize: 0.875 * remSize},
+    padding: 0.625 * remSize,
     trigger: 'item',
     /**
      * params.marker 就是那个带颜色的圆点 HTML
@@ -26,6 +32,11 @@ export const options1: EChartsOption = {
   },
   // 分类的位置
   legend: {
+    textStyle: {fontSize: 0.75 * remSize},
+    itemWidth: 1.5625 * remSize,
+    itemHeight: 0.875 * remSize,
+    itemGap: 0.5 * remSize,
+    padding: 0.3125 * remSize,
     top: 'center',
     left: '2%',
     orient: 'vertical',
@@ -34,8 +45,10 @@ export const options1: EChartsOption = {
     {
       name: 'Access From',
       type: 'pie',
+      selectedOffset: 0.625 * remSize,
       selectedMode: 'single',
       label: {
+        fontSize: 0.75 * remSize,
         // position: 'center',
         show: true,
         /**
@@ -52,11 +65,11 @@ export const options1: EChartsOption = {
         formatter: '{a|{a}}{abg|}\n{hr|}\n    {b|{b}:}{c}, {per|{d}%}    ',
         borderColor: 'var(--border)',
         borderWidth: 1,
-        borderRadius: 4,
+        borderRadius: 0.25 * remSize,
         rich: {
           a: {
             align: 'center',
-            padding: 6,
+            padding: 0.375 * remSize,
           },
           hr: {
             borderColor: 'var(--border)',
@@ -65,24 +78,26 @@ export const options1: EChartsOption = {
             height: 0,
           },
           b: {
-            fontSize: 14,
+            fontSize: 0.875 * remSize,
             fontWeight: 'bold',
-            padding: 6,
+            padding: 0.375 * remSize,
           },
           per: {
             color: '#fff',
             backgroundColor: 'var(--primary)',
-            padding: [2, 4],
-            borderRadius: 4,
+            padding: [0.125 * remSize, 0.25 * remSize],
+            borderRadius: 0.25 * remSize,
           },
         },
       },
       labelLine: {
         show: true,
-        length: 100,
+        length: 6.25 * remSize,
+        length2: 0.9375 * remSize,
       },
       emphasis: {
         label: {
+          fontSize: 0.75 * remSize,
           show: true,
           // fontSize: 18,
           fontWeight: 'bold',
@@ -97,14 +112,22 @@ export const options1: EChartsOption = {
       ],
     },
   ],
-};
+});
 
 const lineColors = ['#FF994C', '#5070DD', '#FFD109', '#FB628B'];
-export const options2: EChartsOption = {
+export const options2 = (remSize: number): EChartsOption => ({
+  textStyle: {fontSize: 0.75 * remSize},
   legend: {
-    top: 16,
+    textStyle: {fontSize: 0.75 * remSize},
+    itemWidth: 1.5625 * remSize,
+    itemHeight: 0.875 * remSize,
+    itemGap: 0.5 * remSize,
+    padding: 0.3125 * remSize,
+    top: remSize,
   },
   tooltip: {
+    textStyle: {fontSize: 0.875 * remSize},
+    padding: 0.625 * remSize,
     trigger: 'axis',
   },
   dataset: {
@@ -117,6 +140,8 @@ export const options2: EChartsOption = {
     ],
   },
   xAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
+    axisTick: {length: 0.3125 * remSize},
     type: 'category',
     boundaryGap: false,
     axisPointer: {
@@ -124,19 +149,23 @@ export const options2: EChartsOption = {
     },
   },
   yAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
     type: 'value',
     gridIndex: 0,
     axisLine: {
       show: true,
     },
     axisTick: {
+      length: 0.3125 * remSize,
       show: true,
     },
   },
-  grid: {top: 64, bottom: '50%'},
+  grid: {top: 4 * remSize, bottom: '50%'},
   series: [
     {
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       smooth: true,
       seriesLayoutBy: 'row',
       itemStyle: {
@@ -147,15 +176,17 @@ export const options2: EChartsOption = {
         disabled: true, // 鼠标移入时同时禁止高亮，只允许dispatchAction事件触发高亮，需要搭配axisPointer的配合使用
         // focus: 'series', // 让其他不相关的线变透明（变暗）
         lineStyle: {
-          shadowBlur: 5, // 阴影模糊程度
+          shadowBlur: 0.3125 * remSize, // 阴影模糊程度
           shadowColor: lineColors[0], // 阴影颜色，通常设为与线条颜色一致
-          shadowOffsetY: 2,
-          width: 3,
+          shadowOffsetY: 0.125 * remSize,
+          width: 0.1875 * remSize,
         },
       },
     },
     {
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       smooth: true,
       seriesLayoutBy: 'row',
       itemStyle: {
@@ -164,15 +195,17 @@ export const options2: EChartsOption = {
       emphasis: {
         // focus: 'series',
         lineStyle: {
-          shadowBlur: 5,
+          shadowBlur: 0.3125 * remSize,
           shadowColor: lineColors[1],
-          shadowOffsetY: 2,
-          width: 3,
+          shadowOffsetY: 0.125 * remSize,
+          width: 0.1875 * remSize,
         },
       },
     },
     {
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       smooth: true,
       seriesLayoutBy: 'row',
       itemStyle: {
@@ -181,6 +214,8 @@ export const options2: EChartsOption = {
     },
     {
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       smooth: true,
       seriesLayoutBy: 'row',
       itemStyle: {
@@ -189,6 +224,8 @@ export const options2: EChartsOption = {
     },
     {
       type: 'pie',
+      selectedOffset: 0.625 * remSize,
+      labelLine: {length: 0.9375 * remSize, length2: 0.9375 * remSize},
       id: 'pie',
       top: '55%',
       radius: ['30%', '60%'],
@@ -198,6 +235,8 @@ export const options2: EChartsOption = {
       // },
       color: lineColors,
       tooltip: {
+        textStyle: {fontSize: 0.875 * remSize},
+        padding: 0.625 * remSize,
         trigger: 'item',
         formatter: function (params) {
           const index = (params.encode as any)?.value[0];
@@ -206,6 +245,7 @@ export const options2: EChartsOption = {
         },
       },
       label: {
+        fontSize: 0.75 * remSize,
         formatter: '{b}: {@2017} ({d}%)',
       },
       encode: {
@@ -223,4 +263,4 @@ export const options2: EChartsOption = {
       // ],
     },
   ],
-};
+});

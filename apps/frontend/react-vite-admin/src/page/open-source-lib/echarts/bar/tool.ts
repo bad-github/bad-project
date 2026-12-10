@@ -3,35 +3,37 @@ import type {EChartsOption} from 'echarts';
 import type {BarData} from '../types';
 import {number} from '@workspace/utils';
 
-export const axisLabelWidth = 130;
-// 宽度能完全显示数字内容就行
-export const gridRight = 80;
-
 export const data1: BarData[] = [
   {issueNum: 100000000000, ruleName: '很长的很长的很长的很长的很长的很长的规则'},
   {issueNum: 99999999, ruleName: '规则2'},
   {issueNum: 999999999, ruleName: '规则3'},
 ];
 
-export const options1: EChartsOption = {
+// ECharts 的尺寸参数使用数字像素；remSize 是当前 1rem 的实际像素数。
+export const options1 = (remSize: number): EChartsOption => ({
+  textStyle: {fontSize: 0.75 * remSize},
   grid: {
-    top: 24,
-    right: gridRight,
+    top: 1.5 * remSize,
+    // 右侧预留数字标签的宽度。
+    right: 5 * remSize,
     bottom: 0,
-    left: axisLabelWidth + 40,
+    left: (8.125 + 2.5) * remSize,
   },
   tooltip: {
+    textStyle: {fontSize: 0.875 * remSize},
+    padding: 0.625 * remSize,
     show: true,
   },
   yAxis: {
     type: 'category',
     axisLabel: {
       /**
-       * 当label过长时，最大宽度是axisLabelWidth
-       * 当label过小时，宽度是字数自适应，并不是定义的axisLabelWidth
-       * 并不是所有的label计算出来都接近130，比如中文，小写字母等
+       * 标签文字最多占 8.125rem，另留 0.625rem 的空隙；
+       * 短标签仍由文字实际宽度决定，不会强行撑满最大宽度。
        */
-      width: axisLabelWidth + 10,
+      width: (8.125 + 0.625) * remSize,
+      fontSize: 0.75 * remSize,
+      margin: 0.5 * remSize,
       overflow: 'truncate',
     },
     axisLine: {
@@ -51,19 +53,21 @@ export const options1: EChartsOption = {
         x: 'issueNum',
         y: 'ruleName',
       },
-      barWidth: 20,
+      barWidth: 1.25 * remSize,
       showBackground: true,
       backgroundStyle: {
-        borderRadius: 50,
+        borderRadius: 3.125 * remSize,
       },
       label: {
+        fontSize: 0.75 * remSize,
+        distance: 0.3125 * remSize,
         show: true,
         formatter: (params: any) => {
           return `${params?.value?.issueNum || params?.value?.issueNum === 0 ? number.formatLargeNumber(params?.value?.issueNum?.toString()) : ''}`;
         },
       },
       itemStyle: {
-        borderRadius: 50,
+        borderRadius: 3.125 * remSize,
         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
           {
             offset: 0,
@@ -88,32 +92,44 @@ export const options1: EChartsOption = {
       {issueNum: 200, ruleName: '规则2'},
     ],
   },
-};
+});
 
-export const option2: EChartsOption = {
+export const option2 = (remSize: number): EChartsOption => ({
+  textStyle: {fontSize: 0.75 * remSize},
+  grid: {top: 4.0625 * remSize, bottom: 5 * remSize},
   tooltip: {
+    textStyle: {fontSize: 0.875 * remSize},
+    padding: 0.625 * remSize,
     trigger: 'item',
   },
   xAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
     axisTick: {
+      length: 0.3125 * remSize,
       show: true,
     },
     type: 'category',
     data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   },
   yAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
+    nameTextStyle: {fontSize: 0.75 * remSize},
+    nameGap: 0.9375 * remSize,
     name: 'count',
     type: 'value',
     axisLine: {
       show: true, // 显示轴线
     },
     axisTick: {
+      length: 0.3125 * remSize,
       show: true, // 显示刻度
     },
   },
   series: [
     {
       label: {
+        fontSize: 0.75 * remSize,
+        distance: 0.3125 * remSize,
         show: true,
         position: 'top',
       },
@@ -121,39 +137,53 @@ export const option2: EChartsOption = {
       type: 'bar',
     },
   ],
-};
-export const option3: EChartsOption = {
+});
+export const option3 = (remSize: number): EChartsOption => ({
+  textStyle: {fontSize: 0.75 * remSize},
+  grid: {top: 4.0625 * remSize, bottom: 5 * remSize},
   tooltip: {
+    textStyle: {fontSize: 0.875 * remSize},
+    padding: 0.625 * remSize,
     trigger: 'axis',
   },
   legend: {
+    textStyle: {fontSize: 0.75 * remSize},
+    itemWidth: 1.5625 * remSize,
+    itemHeight: 0.875 * remSize,
+    itemGap: 0.5 * remSize,
+    padding: 0.3125 * remSize,
     data: ['bar1', 'bar2', 'bar3', 'bar4'],
     formatter(name) {
       return name;
     },
   },
   xAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
     axisTick: {
+      length: 0.3125 * remSize,
       show: true,
     },
     type: 'category',
     data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
   },
   yAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
     type: 'value',
     axisLine: {
       show: true, // 显示轴线
     },
     axisTick: {
+      length: 0.3125 * remSize,
       show: true, // 显示刻度
     },
   },
   series: [
     {
       label: {
+        fontSize: 0.625 * remSize,
+        distance: 0.3125 * remSize,
         show: true,
         position: 'inside',
-        fontSize: 10,
       },
       itemStyle: {
         color: '#FB628B',
@@ -165,9 +195,10 @@ export const option3: EChartsOption = {
     },
     {
       label: {
+        fontSize: 0.625 * remSize,
+        distance: 0.3125 * remSize,
         show: true,
         position: 'inside',
-        fontSize: 10,
       },
       itemStyle: {
         color: '#FFD109',
@@ -179,6 +210,8 @@ export const option3: EChartsOption = {
     },
     {
       label: {
+        fontSize: 0.75 * remSize,
+        distance: 0.3125 * remSize,
         show: true,
         position: 'top',
       },
@@ -191,6 +224,8 @@ export const option3: EChartsOption = {
     },
     {
       label: {
+        fontSize: 0.75 * remSize,
+        distance: 0.3125 * remSize,
         show: true,
         position: 'top',
       },
@@ -202,4 +237,4 @@ export const option3: EChartsOption = {
       data: [40, 60, 80, 100, 120],
     },
   ],
-};
+});

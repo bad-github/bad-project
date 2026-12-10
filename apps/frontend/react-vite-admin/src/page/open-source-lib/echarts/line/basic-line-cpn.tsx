@@ -4,6 +4,7 @@ import type {EChartsOption} from 'echarts';
 import BaseChart from '@/components/echarts/base-chart';
 import {markLineOption, options1} from './tool';
 import {time} from '@workspace/utils';
+import {useRemSize} from '@/hooks/use-rem-size';
 
 const getData = () => {
   const result = {
@@ -14,17 +15,24 @@ const getData = () => {
 };
 
 export default function BasicLineCpn() {
+  const remSize = useRemSize();
   const {isFetching, data, isSuccess} = useQuery({queryKey: ['line1'], queryFn: getData});
 
   const options = useMemo<EChartsOption>(() => {
+    const baseOptions = options1(remSize);
     if (isSuccess) {
       return {
-        ...options1,
-        xAxis: {type: 'category', data: data?.x},
-        series: [{type: 'line', data: data?.y}, markLineOption],
+        ...baseOptions,
+        xAxis: {
+          type: 'category',
+          data: data?.x,
+          axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
+          axisTick: {length: 0.3125 * remSize},
+        },
+        series: [{...(baseOptions.series as any)[0], data: data?.y}, markLineOption(remSize)],
       };
     }
-    return options1;
-  }, [isSuccess, data]);
+    return baseOptions;
+  }, [isSuccess, data, remSize]);
   return <BaseChart loading={isFetching} options={options} />;
 }

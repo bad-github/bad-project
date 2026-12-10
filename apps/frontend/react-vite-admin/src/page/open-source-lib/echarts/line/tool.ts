@@ -1,7 +1,8 @@
 import type {LineData} from '../types';
 import type {EChartsOption, SeriesOption} from 'echarts';
 
-export const markLineOption: SeriesOption = {
+// 图内文字和图形使用当前 rem 对应的像素，数据与坐标范围保持原样。
+export const markLineOption = (remSize: number): SeriesOption => ({
   // 竖直线
   type: 'line',
   markLine: {
@@ -10,19 +11,25 @@ export const markLineOption: SeriesOption = {
       show: false,
     },
     lineStyle: {
-      width: 2,
+      width: 0.125 * remSize,
       color: '#ff4d4f',
       type: 'dashed',
     },
     data: [{xAxis: 3}],
   },
-};
+});
 
-export const options1: EChartsOption = {
+export const options1 = (remSize: number): EChartsOption => ({
+  textStyle: {fontSize: 0.75 * remSize},
   title: {
+    textStyle: {fontSize: 1.125 * remSize},
+    padding: 0.3125 * remSize,
+    top: 0.9375 * remSize,
     text: 'Line',
   },
   tooltip: {
+    textStyle: {fontSize: 0.875 * remSize},
+    padding: 0.625 * remSize,
     trigger: 'axis',
     confine: true, // 允许在图表区域外显示
     axisPointer: {
@@ -33,21 +40,29 @@ export const options1: EChartsOption = {
     },
   },
   toolbox: {
+    itemSize: 0.9375 * remSize,
+    itemGap: 0.625 * remSize,
+    padding: 0.9375 * remSize,
     feature: {
       saveAsImage: {},
     },
   },
+  grid: {top: 4.0625 * remSize, bottom: 5 * remSize},
   xAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
+    axisTick: {length: 0.3125 * remSize},
     type: 'category',
     boundaryGap: false,
     data: [],
   },
   yAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
     type: 'value',
     axisLine: {
       show: true, // 显示轴线
     },
     axisTick: {
+      length: 0.3125 * remSize,
       show: true, // 显示刻度
     },
   },
@@ -55,12 +70,17 @@ export const options1: EChartsOption = {
     {
       data: [],
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
     },
   ],
-};
+});
 
-export const options2: EChartsOption = {
+export const options2 = (remSize: number): EChartsOption => ({
+  textStyle: {fontSize: 0.75 * remSize},
   grid: {
+    top: 4.0625 * remSize,
+    bottom: 5 * remSize,
     // show: true,
     // backgroundColor: 'skyblue',
     // left: '10%',
@@ -68,10 +88,14 @@ export const options2: EChartsOption = {
     // top: '60px'
   },
   xAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
+    axisTick: {length: 0.3125 * remSize},
     type: 'category',
     data: [],
   },
   yAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
+    axisTick: {length: 0.3125 * remSize},
     type: 'value',
   },
   /**
@@ -90,8 +114,10 @@ export const options2: EChartsOption = {
       endValue: 0,
       type: 'slider', // 可视化滑块
       realtime: true, // 拖动时实时刷新
-      height: 30,
-      bottom: 20,
+      height: 1.875 * remSize,
+      textStyle: {fontSize: 0.75 * remSize},
+      moveHandleSize: 0.4375 * remSize,
+      bottom: 1.25 * remSize,
       id: 'zoomId-slider',
     },
     {
@@ -104,39 +130,56 @@ export const options2: EChartsOption = {
   series: [
     {
       type: 'line',
-      symbolSize: 8,
+      lineStyle: {width: 0.125 * remSize},
+      symbolSize: 0.5 * remSize,
       data: [],
     },
   ],
-};
+});
 
-export const options3: EChartsOption = {
+export const options3 = (remSize: number): EChartsOption => ({
+  textStyle: {fontSize: 0.75 * remSize},
   tooltip: {
+    textStyle: {fontSize: 0.875 * remSize},
+    padding: 0.625 * remSize,
     trigger: 'axis',
   },
   legend: {
+    textStyle: {fontSize: 0.75 * remSize},
+    itemWidth: 1.5625 * remSize,
+    itemHeight: 0.875 * remSize,
+    itemGap: 0.5 * remSize,
+    padding: 0.3125 * remSize,
     data: ['a', 'b', 'c', 'd', 'e'],
     formatter: function (name) {
       return name;
     },
   },
   grid: {
+    top: 4.0625 * remSize,
+    bottom: 5 * remSize,
     // left: '3%',
     // right: '4%',
     // bottom: '3%',
     // containLabel: true
   },
   xAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
+    axisTick: {length: 0.3125 * remSize},
     type: 'category',
     boundaryGap: false,
   },
   yAxis: {
+    axisLabel: {fontSize: 0.75 * remSize, margin: 0.5 * remSize},
+    axisTick: {length: 0.3125 * remSize},
     type: 'value',
   },
   series: [
     {
       name: 'a',
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       connectNulls: true,
       itemStyle: {
         color: 'rgb(59, 124, 255)',
@@ -149,6 +192,8 @@ export const options3: EChartsOption = {
     {
       name: 'b',
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       itemStyle: {
         color: 'rgba(255, 0, 0, 1)',
       },
@@ -160,6 +205,8 @@ export const options3: EChartsOption = {
     {
       name: 'c',
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       itemStyle: {
         color: 'rgba(255, 181, 64, 1)',
       },
@@ -171,6 +218,8 @@ export const options3: EChartsOption = {
     {
       name: 'd',
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       connectNulls: true,
       itemStyle: {
         color: 'rgba(255, 120, 51, 1)',
@@ -183,6 +232,8 @@ export const options3: EChartsOption = {
     {
       name: 'e',
       type: 'line',
+      symbolSize: 0.375 * remSize,
+      lineStyle: {width: 0.125 * remSize},
       connectNulls: true,
       itemStyle: {
         color: 'rgba(11, 219, 168, 1)',
@@ -206,7 +257,7 @@ export const options3: EChartsOption = {
     dimensions: ['xaxis', 'a', 'b', 'c', 'd', 'e', '多余2'],
     source: [],
   },
-};
+});
 
 export const data3: LineData[] = [
   {xaxis: 'day1', yaxis: {a: 10, b: 20, c: 30, e: 50}},
