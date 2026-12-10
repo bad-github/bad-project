@@ -14,6 +14,7 @@ type TProps = {
 
 export default function DroppableColumn(props: TProps) {
   const {id, className, style, disabled, data, children} = props;
+  // 手柄对齐 2.5rem 列头的中心，并保留外框 1px 边框的偏移。
   return (
     <SortableItem
       className={className}
@@ -23,7 +24,7 @@ export default function DroppableColumn(props: TProps) {
       disabled={disabled}
       enableOverlay
       handle
-      handleProps={{className: 'top-[21px] right-2'}}
+      handleProps={{className: 'top-[calc(1.25rem+1px)] right-2'}}
     >
       {children}
     </SortableItem>

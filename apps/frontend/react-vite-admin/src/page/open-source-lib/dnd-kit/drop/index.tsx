@@ -77,7 +77,7 @@ export default function Drop() {
   return (
     <div className="flex gap-2">
       <div className="flex min-w-0 flex-1 gap-2">
-        <div className="grid flex-1 auto-rows-[320px] grid-cols-[repeat(2,minmax(100px,1fr))] gap-2">
+        <div className="grid flex-1 auto-rows-[20rem] grid-cols-[repeat(2,minmax(6.25rem,1fr))] gap-2">
           {dropList.map((v) => (
             <Droppable
               key={v.id}
@@ -92,7 +92,7 @@ export default function Drop() {
           ))}
         </div>
         {/* over不为null说明被放到了某个droppable，那么肯定需要清除原有的dom */}
-        <div className="w-[192px]">{!over && DragItem}</div>
+        <div className="w-48">{!over && DragItem}</div>
         <DraggableOverlay adjustScale={false} />
       </div>
       <div className="w-100 flex-shrink-0 border-1 px-4 py-2">

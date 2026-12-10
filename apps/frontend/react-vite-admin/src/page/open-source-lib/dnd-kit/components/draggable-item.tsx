@@ -30,7 +30,7 @@ export default function DraggableItem(props: TProps) {
     className,
     enableOverlay,
     handle,
-    children = <div className="bg-primary h-[96px] w-[192px] rounded-md">Draggable Item</div>,
+    children = <div className="bg-primary h-24 w-48 rounded-md">Draggable Item</div>,
   } = props;
   const {transform, isDragging, attributes, listeners, setNodeRef} = useDraggable({id, data});
 

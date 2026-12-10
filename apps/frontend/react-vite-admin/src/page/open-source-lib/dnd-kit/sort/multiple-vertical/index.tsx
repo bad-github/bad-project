@@ -386,7 +386,7 @@ export default function SortMultipleVertical() {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="grid auto-cols-[240px] grid-flow-col gap-4 overflow-x-auto">
+      <div className="grid auto-cols-[15rem] grid-flow-col gap-4 overflow-x-auto">
         <SortableContext items={types} strategy={horizontalListSortingStrategy}>
           {types.map((v) => (
             <DroppableColumn key={v} id={v} data={{type: v}} className="min-h-0" disabled={{droppable: disableDrop(v)}}>
@@ -445,7 +445,7 @@ export default function SortMultipleVertical() {
           ) : (
             <div
               style={{borderColor: ApiMap[active?.data?.current?.type]?.color}}
-              className="bg-card h-12 border-l-4 p-2 rounded-xs shadow-xs"
+              className="bg-card h-12 rounded-xs border-l-4 p-2 shadow-xs"
             >
               {active?.id}
             </div>

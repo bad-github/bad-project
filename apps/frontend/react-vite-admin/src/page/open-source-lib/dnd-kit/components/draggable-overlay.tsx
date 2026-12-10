@@ -34,7 +34,7 @@ export default function DraggableOverlay({
         }),
       }}
     >
-      {children ? children : <div className="w-[192px] h-[96px] bg-chart-2 rounded-md cursor-grabbing">overlay</div>}
+      {children ? children : <div className="bg-chart-2 h-24 w-48 cursor-grabbing rounded-md">overlay</div>}
     </DragOverlay>,
     document.body
   );

@@ -40,7 +40,7 @@ export default function SortGrid() {
     <div className="overflow-auto">
       {/* rectSwappingStrategy：交换元素 */}
       <SortableContext items={sortData?.map((v) => v.id)} strategy={rectSortingStrategy}>
-        <div className="grid auto-rows-[160px] grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4">
+        <div className="grid auto-rows-[10rem] grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
           {sortData.map((v, index) => (
             <SortableItem
               key={v.id}
