@@ -3,6 +3,7 @@ export const StorageKeys = {
   theme: 'react-vite-admin:theme',
   preference: 'react-vite-admin:preference',
   interfaceScale: 'react-vite-admin:interface-scale',
+  showScaleControls: 'react-vite-admin:show-scale-controls',
   language: 'react-vite-admin:language',
   user: 'react-vite-admin:user',
   tabs: 'react-vite-admin:tabs',

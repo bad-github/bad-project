@@ -1,7 +1,23 @@
 import {StorageKeys} from '@/utils/storage-keys';
 
-export const INTERFACE_SCALE_OPTIONS = [100, 125, 150, 175, 200] as const;
+export const INTERFACE_SCALE_OPTIONS = [50, 75, 100, 125, 150, 175, 200, 300, 400, 500] as const;
 export type InterfaceScale = (typeof INTERFACE_SCALE_OPTIONS)[number];
+
+export function readShowScaleControls(): boolean {
+  try {
+    return localStorage.getItem(StorageKeys.showScaleControls) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveShowScaleControls(visible: boolean) {
+  try {
+    localStorage.setItem(StorageKeys.showScaleControls, String(visible));
+  } catch {
+    // 存储不可用时仍允许切换显示状态。
+  }
+}
 
 export function isInterfaceScale(value: number): value is InterfaceScale {
   return INTERFACE_SCALE_OPTIONS.some((option) => option === value);
@@ -27,4 +43,3 @@ export function saveInterfaceScale(scale: InterfaceScale) {
     // 存储不可用时仍允许调整当前界面。
   }
 }
-

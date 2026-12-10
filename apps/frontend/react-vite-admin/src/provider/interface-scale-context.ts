@@ -4,6 +4,8 @@ import type {InterfaceScale} from '@/utils/interface-scale';
 export const InterfaceScaleContext = createContext<{
   scale: InterfaceScale;
   setScale: (scale: InterfaceScale) => void;
+  showScaleControls: boolean;
+  setShowScaleControls: (visible: boolean) => void;
 } | null>(null);
 
 export function useInterfaceScale() {

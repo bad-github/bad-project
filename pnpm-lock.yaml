@@ -266,8 +266,8 @@ importers:
   apps/frontend/next-app:
     dependencies:
       '@badnpm/ui':
-        specifier: 0.0.5
-        version: 0.0.5(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+        specifier: 0.0.6
+        version: 0.0.6(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       '@workspace/utils':
         specifier: workspace:*
         version: link:../../../packages/utils
@@ -333,8 +333,8 @@ importers:
         specifier: ^4.1.6
         version: 4.3.4(graphql-ws@6.4.1(graphql@16.14.2)(ws@8.22.0))(graphql@16.14.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
       '@badnpm/ui':
-        specifier: 0.0.5
-        version: 0.0.5(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+        specifier: 0.0.6
+        version: 0.0.6(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       '@codemirror/lang-cpp':
         specifier: ^6.0.3
         version: 6.0.3
@@ -1056,6 +1056,9 @@ importers:
       '@workspace/typescript-config':
         specifier: workspace:*
         version: link:../../tooling/typescript-config
+      '@workspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../tooling/vitest-config
       eslint:
         specifier: ^10.2.1
         version: 10.13.0(jiti@2.7.0)(supports-color@8.1.1)
@@ -1074,6 +1077,9 @@ importers:
       typescript:
         specifier: 6.0.3
         version: 6.0.3
+      vitest:
+        specifier: ^5.0.5
+        version: 5.0.5(@types/node@25.9.9)(@vitest/browser-playwright@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.4(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.105.2)(sass@1.105.2)(tsx@4.23.15))
 
   tooling/eslint-config:
     dependencies:
@@ -1738,8 +1744,8 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@badnpm/ui@0.0.5':
-    resolution: {integrity: sha512-Lr5NLNOt7Hycuuwg/TKwjms6ahktMivljePQz24G5IH1SxnlQBTJPLKwkfLJ6NN4ejYQzZdzLw8oHTH3IpHDTg==}
+  '@badnpm/ui@0.0.6':
+    resolution: {integrity: sha512-jMx/oHo1tc2pqgSRKngi29gjZPpVA25bmljZfB1iNY3rw5XWjMhSnyKUOmhhjGNaoG96w81rass5/BP/GQqh/Q==}
     peerDependencies:
       react: ^19.2.4
       react-dom: ^19.2.4
@@ -10385,7 +10391,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@badnpm/ui@0.0.5(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)':
+  '@badnpm/ui@0.0.6(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@shadcn/react': 0.3.1(@types/react@19.3.0)(react@19.3.1)

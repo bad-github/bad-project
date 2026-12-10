@@ -36,4 +36,4 @@ allowBuilds:
 # 允许立即安装刚发布的自有 UI 包版本，跳过 minimumReleaseAge 的发布时间等待限制。
 # 仅豁免下列指定版本，不锁定依赖版本；超过等待期限后可移除此项。
 minimumReleaseAgeExclude:
-  - "@badnpm/ui@0.0.5"
+  - "@badnpm/ui@0.0.6"

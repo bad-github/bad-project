@@ -23,6 +23,13 @@
     line-height: var(--app-leading-body);
   }
 
+  /* Lucide 默认输出 24×24 的尺寸属性，统一用 1.5rem 跟随根字号缩放。
+     只匹配这组默认属性；base 层和 :where 保持低优先级，允许 size-*、组件样式覆盖。 */
+  :where(.lucide[width='24'][height='24']) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
   html,
   body,
   #g-root {

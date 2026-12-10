@@ -30,7 +30,7 @@ export type ShortcutKey = {
   windows: [string, string];
 };
 
-export type ShortcutAction = 'signOut' | 'save' | 'globalSearch';
+export type ShortcutAction = 'signOut' | 'save' | 'globalSearch' | 'decreaseInterfaceScale' | 'increaseInterfaceScale';
 
 // 时间
 export type TimeUnit = 'ms' | 's' | 'm' | 'h' | 'd';

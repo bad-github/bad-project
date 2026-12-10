@@ -3,6 +3,7 @@ import Mouth from './mouth';
 import {useBlinkCoordinator} from './hooks/use-blink-coordinator';
 import {useSkew} from './hooks/use-skew';
 import {useEffect, useRef, useState} from 'react';
+import './index.css';
 import useSignStore from '../sign-in/sign-store';
 import {useShallow} from 'zustand/shallow';
 import newJeansUrl from '@/assets/image/newjeans_sunflower.png';
@@ -62,7 +63,7 @@ export default function SignAnimation(props: TProps) {
 
   return (
     <div
-      className="relative hidden h-screen flex-col gap-4 p-4 opacity-40 lg:flex"
+      className="sign-animation relative hidden flex-col gap-4 p-4 opacity-40 lg:flex"
       style={{background: 'linear-gradient(180deg, transparent 0%, var(--primary) 80%, transparent 100%)'}}
     >
       {/* <img
@@ -78,9 +79,9 @@ export default function SignAnimation(props: TProps) {
         <div>React Vite Admin</div>
       </div>
 
-      <div className="relative flex min-h-0 flex-1 items-center justify-center" ref={localRef}>
+      <div className="sign-animation-stage relative flex flex-1 items-center justify-center" ref={localRef}>
         {/* 得到中间线，根据中间线定位 */}
-        <div className="absolute top-0 bottom-1/2 translate-y-1/2">
+        <div className="sign-animation-characters absolute top-0 bottom-1/2 translate-y-1/2">
           {/* 第一个元素 (大眼睛) */}
           <div
             className={`absolute bottom-0 -left-30 z-1 w-50 origin-bottom rounded-t-2xl bg-[oklch(0.488_0.243_264.376)] transition-all duration-500 ease-out ${showPassword ? 'h-110' : focused ? 'h-125' : 'h-110'}`}

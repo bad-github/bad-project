@@ -8,6 +8,7 @@ import {
   Label,
   RadioGroup,
   RadioGroupItem,
+  Switch,
   cn,
   usePreference,
 } from '@badnpm/ui';
@@ -24,7 +25,7 @@ export default function Appearance() {
   const translateLabel = (label: string) =>
     /^\d+(?:\.\d+)?$/.test(label) ? label : t(`preference.${label.toLowerCase()}`, {defaultValue: label});
   const {theme, setTheme} = useTheme();
-  const {scale, setScale} = useInterfaceScale();
+  const {scale, setScale, showScaleControls, setShowScaleControls} = useInterfaceScale();
   const {baseColor, theme: color, radius, setBaseColor, setTheme: setColor, setRadius} = usePreference();
   const iconMap = useMemo(() => {
     return {
@@ -158,6 +159,10 @@ export default function Appearance() {
       </div>
       <div>
         <h1 id={`${id}-interface-scale`}>{t('preference.interfaceScale')}</h1>
+        <div className="mt-4 flex items-center justify-between gap-4 text-foreground/60">
+          <Label htmlFor={`${id}-scale-controls`}>{t('preference.showScaleControls')}</Label>
+          <Switch id={`${id}-scale-controls`} checked={showScaleControls} onCheckedChange={setShowScaleControls} />
+        </div>
         <RadioGroup
           value={String(scale)}
           aria-labelledby={`${id}-interface-scale`}

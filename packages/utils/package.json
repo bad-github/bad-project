@@ -31,7 +31,7 @@
     "dev": "rollup -c -w --configPlugin typescript",
     "clean": "rimraf dist",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "vitest run && node --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -45,11 +45,13 @@
     "@types/lodash-es": "^4.17.12",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
+    "@workspace/vitest-config": "workspace:*",
     "eslint": "^10.2.1",
     "rimraf": "6.0.1",
     "rollup": "^4.60.0",
     "rollup-plugin-dts": "^6.4.1",
     "tslib": "^2.8.1",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "^5.0.5"
   }
 }

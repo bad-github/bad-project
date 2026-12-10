@@ -1,5 +1,25 @@
+.sign-animation {
+  /* 让子元素的 100cqw 对应左栏扣除内边距后的可用宽度。 */
+  container-type: inline-size;
+}
+
+.sign-animation-stage {
+  /* 人物横向跨度为 27.5rem，两侧各预留 3rem，覆盖最大倾斜。
+     只在空间不足时缩小；比例由容器宽度决定，不随鼠标移动变化。 */
+  --sign-art-scale: min(1, calc(100cqw / (27.5rem + 3rem * 2)));
+  /* 绝对定位的人物不会撑开舞台。基线位于舞台高度的 3/4，
+     按最高柱子 h-125（31.25rem）的缩放高度加 1rem 上方留白预留空间。 */
+  min-height: calc((31.25rem * var(--sign-art-scale) + 1rem) / 0.75);
+}
+
+.sign-animation-characters {
+  scale: var(--sign-art-scale);
+  transform-origin: center bottom;
+}
+
 @keyframes blink {
-  0%, 100% {
+  0%,
+  100% {
     transform: scaleY(1);
   }
   50% {

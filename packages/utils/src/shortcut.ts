@@ -8,6 +8,15 @@ const shortcuts = {
     mac: ['⌘S', 'meta+s'],
     windows: ['Ctrl+S', 'ctrl+s'],
   },
+  // 按物理键监听：Shift + Minus 会产生 _，Shift + Equal 才是 +，避免按字符匹配失效。
+  decreaseInterfaceScale: {
+    mac: ['⌘+⇧+-', 'meta+shift+minus'],
+    windows: ['Ctrl+Shift+-', 'ctrl+shift+minus'],
+  },
+  increaseInterfaceScale: {
+    mac: ['⌘+⇧++', 'meta+shift+equal'],
+    windows: ['Ctrl+Shift++', 'ctrl+shift+equal'],
+  },
   globalSearch: {
     mac: ['⌘K', 'meta+k'],
     windows: ['Ctrl+K', 'ctrl+k'],

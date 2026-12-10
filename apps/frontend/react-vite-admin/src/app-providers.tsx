@@ -10,6 +10,7 @@ import {InterfaceScaleProvider} from './provider/interface-scale-provider';
 import {apolloClient} from './graphql/apollo';
 import ErrorContainer from './error/components/error-container';
 import {i18n} from './i18n';
+import InterfaceScale from './components/interface-scale';
 
 export default function AppProviders({children}: {children: React.ReactNode}) {
   return (
@@ -18,6 +19,7 @@ export default function AppProviders({children}: {children: React.ReactNode}) {
       <InterfaceScaleProvider>
         <ThemeProvider defaultTheme="system" storageKey={StorageKeys.theme} disableTransitionOnChange={false}>
           <ErrorContainer />
+          <InterfaceScale draggable />
           <ApolloProvider client={apolloClient}>
             <QueryClientProvider client={queryClient}>
               <PreferenceProvider storageKey={StorageKeys.preference}>
