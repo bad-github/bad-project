@@ -46,10 +46,9 @@
   --animate-bad-bounce: bad-bounce 1s infinite;
 
   @keyframes bad-bounce {
-
     0%,
     100% {
-      transform: translateY(-24px);
+      transform: translateY(-1.5rem);
       animation-timing-function: linear;
     }
 

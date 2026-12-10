@@ -6,14 +6,15 @@
   z-index: 999;
 }
 
+/* 按钮和图标的显示尺寸使用 rem；SVG 的内部坐标保持不变。 */
 .switch-button {
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
-  height: 28px;
-  width: 28px;
-  border-radius: 4px;
+  height: 1.75rem;
+  width: 1.75rem;
+  border-radius: 0.25rem;
   border: none;
   cursor: pointer;
 }

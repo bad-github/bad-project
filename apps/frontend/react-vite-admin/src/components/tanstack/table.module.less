@@ -1,13 +1,13 @@
 // 设计尺寸使用 rem；2rem 最小行高与组件中的虚拟行预估值保持一致。
-// 细边框、原生滚动条尺寸和运行时测量值保留 CSS px。
+// 自定义滚动条尺寸随根字号缩放；细边框和运行时测量值保留 CSS px。
 .tableContainer {
   display: inline-grid;
   max-width: 100%;
   overflow: auto;
   position: relative;
   &::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 0.625rem;
+    height: 0.625rem;
   }
   .table {
     border-collapse: separate; // collapse在滚动时，表头会有1px的空隙

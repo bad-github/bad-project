@@ -9,13 +9,14 @@ export default function PaletteSwitch() {
   const {theme: color, setTheme: setColor} = usePreference();
   const {t} = useTranslation();
   const id = useId();
-  const width = SimpleColors.length * 30;
+  // 每个配色连同间距预留 1.875rem，展开宽度与色块一起缩放。
+  const width = SimpleColors.length * 1.875;
 
   return (
     <>
       <div className="group/palette flex items-center">
         <RadioGroup
-          style={{'--palette-width': `${width}px`} as CSSProperties}
+          style={{'--palette-width': `${width}rem`} as CSSProperties}
           value={color}
           aria-label={t('preference.buildInTheme')}
           onValueChange={(value) => {

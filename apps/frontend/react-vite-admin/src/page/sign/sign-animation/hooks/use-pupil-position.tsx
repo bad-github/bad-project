@@ -6,14 +6,15 @@ interface MousePos {
 }
 
 // 计算内层黑眼珠的磁吸转动
+// maxRadius 使用 rem；influenceRadius 和鼠标坐标保留 CSS 像素，维持原有感应范围。
 export function usePupilPosition(
   elementRef: RefObject<HTMLDivElement | null>,
   mousePos: MousePos,
-  maxRadius = 6,
+  maxRadius = 0.375,
   influenceRadius = 200,
   override?: 'up' | 'down' | 'left' | 'right' | 'up-left' | 'down-left' | 'up-right' | 'down-right' | null
 ) {
-  const [style, setStyle] = useState({transform: 'translate(0px, 0px)'});
+  const [style, setStyle] = useState({transform: 'translate(0, 0)'});
 
   useEffect(() => {
     // 如果处于对视状态，直接强行往上/下顶满最大活动半径，并提早结束
@@ -21,44 +22,44 @@ export function usePupilPosition(
     const diagonalOffset = maxRadius * 0.7071;
     if (override === 'down') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setStyle({transform: `translate(0px, ${maxRadius}px)`});
+      setStyle({transform: `translate(0, ${maxRadius}rem)`});
       return;
     }
     if (override === 'up') {
-      setStyle({transform: `translate(0px, -${maxRadius}px)`});
+      setStyle({transform: `translate(0, -${maxRadius}rem)`});
       return;
     }
     if (override === 'left') {
-      setStyle({transform: `translate(-${maxRadius}px, 0px)`});
+      setStyle({transform: `translate(-${maxRadius}rem, 0)`});
       return;
     }
     if (override === 'right') {
-      setStyle({transform: `translate(${maxRadius}px, 0px)`});
+      setStyle({transform: `translate(${maxRadius}rem, 0)`});
       return;
     }
     // 左上 45°：X 轴向左(-)，Y 轴向上(-)
     if (override === 'up-left') {
-      setStyle({transform: `translate(${-diagonalOffset}px, ${-diagonalOffset}px)`});
+      setStyle({transform: `translate(${-diagonalOffset}rem, ${-diagonalOffset}rem)`});
       return;
     }
     // 左下 45°：X 轴向左(-)，Y 轴向下(+)
     if (override === 'down-left') {
-      setStyle({transform: `translate(${-diagonalOffset}px, ${diagonalOffset}px)`});
+      setStyle({transform: `translate(${-diagonalOffset}rem, ${diagonalOffset}rem)`});
       return;
     }
     // 右上 45°：X 轴向右(+)，Y 轴向上(-)
     if (override === 'up-right') {
-      setStyle({transform: `translate(${diagonalOffset}px, ${-diagonalOffset}px)`});
+      setStyle({transform: `translate(${diagonalOffset}rem, ${-diagonalOffset}rem)`});
       return;
     }
     // 右下 45°：X 轴向右(+)，Y 轴向下(+)
     if (override === 'down-right') {
-      setStyle({transform: `translate(${diagonalOffset}px, ${diagonalOffset}px)`});
+      setStyle({transform: `translate(${diagonalOffset}rem, ${diagonalOffset}rem)`});
       return;
     }
     // 初始化或鼠标移出时，回归中心
     if (!elementRef.current || (mousePos.x === 0 && mousePos.y === 0)) {
-      setStyle({transform: 'translate(0px, 0px)'});
+      setStyle({transform: 'translate(0, 0)'});
       return;
     }
 
@@ -81,7 +82,7 @@ export function usePupilPosition(
     // 逻辑 B：计算【内层黑眼珠】在眼眶内的转动位移
     // ==========================================
     // 眼珠在白眼框内的最大活动半径
-    const maxPupilRadius = maxRadius; // (白眼框20px - 黑眼珠8px) / 2 = 6
+    const maxPupilRadius = maxRadius; // rem 活动半径，与眼眶和瞳孔同步放大。
 
     // 【核心优化2】：定义一个“鼠标感应范围”（单位: 像素）
     // 鼠标在这个范围（比如 200px）内移动时，眼珠会等比例跟随。超出 200px 后，眼珠保持在最大边缘。
@@ -95,7 +96,7 @@ export function usePupilPosition(
     const pupilY = Math.sin(angle) * currentDistance;
 
     setStyle({
-      transform: `translate(${pupilX}px, ${pupilY}px)`,
+      transform: `translate(${pupilX}rem, ${pupilY}rem)`,
     });
   }, [mousePos, maxRadius, influenceRadius, elementRef, override]);
 

@@ -1,4 +1,4 @@
-// 设计尺寸以 rem 表达；边框、滚动条和拖动坐标保持实际 CSS 像素。
+// 设计尺寸（含自定义滚动条）以 rem 表达；边框、实测尺寸和拖动坐标保持实际 CSS 像素。
 .featureTable {
   height: 100%;
   padding-top: 1rem;
@@ -21,6 +21,7 @@
       &::-webkit-scrollbar {
         // 隐藏横向滚动条
         height: 0;
+        // 对齐表体滚动条的实测宽度，不再次乘缩放比例。
         width: var(--th-scroll-width, 0px);
       }
       .tr {
@@ -59,8 +60,8 @@
     .tbodyWrapper {
       position: relative;
       &::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
+        width: 0.625rem;
+        height: 0.625rem;
       }
     }
     .tbody {

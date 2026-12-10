@@ -7,37 +7,38 @@ interface MousePos {
 
 // --------------------------------------------------
 // Hooks 1: 计算整体上下左右平移 (大眼睛的外框 或 纯黑点)
+// maxX、maxY 使用 rem，随眼睛和嘴巴的显示尺寸缩放；鼠标坐标和感应范围仍使用 CSS 像素。
 // --------------------------------------------------
 export function useMovePosition(
   elementRef: RefObject<HTMLDivElement | null>,
   mousePos: MousePos,
-  maxX = 16,
-  maxY = 12,
+  maxX = 1,
+  maxY = 0.75,
   override?: 'up' | 'down' | 'left' | 'right' | null
 ) {
-  const [style, setStyle] = useState({transform: 'translate(0px, 0px)'});
+  const [style, setStyle] = useState({transform: 'translate(0, 0)'});
 
   useEffect(() => {
     if (override === 'down') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setStyle({transform: `translate(0px, ${maxY}px)`}); // 强制向下移动最大距离
+      setStyle({transform: `translate(0, ${maxY}rem)`}); // 强制向下移动最大距离
       return;
     }
     if (override === 'up') {
-      setStyle({transform: `translate(0px, -${maxY}px)`}); // 强制向上移动最大距离
+      setStyle({transform: `translate(0, -${maxY}rem)`}); // 强制向上移动最大距离
       return;
     }
     if (override === 'left') {
-      setStyle({transform: `translate(-${maxX}px, 0px)`}); // 强制向左移动最大距离
+      setStyle({transform: `translate(-${maxX}rem, 0)`}); // 强制向左移动最大距离
       return;
     }
     if (override === 'right') {
-      setStyle({transform: `translate(${maxX}px, 0px)`}); // 强制向右移动最大距离
+      setStyle({transform: `translate(${maxX}rem, 0)`}); // 强制向右移动最大距离
       return;
     }
     // 初始化或鼠标移出时，回归中心
     if (!elementRef.current || (mousePos.x === 0 && mousePos.y === 0)) {
-      setStyle({transform: 'translate(0px, 0px)'});
+      setStyle({transform: 'translate(0, 0)'});
       return;
     }
 
@@ -58,12 +59,12 @@ export function useMovePosition(
     const ratioX = Math.max(-1, Math.min(1, dx / containerRadius));
     const ratioY = Math.max(-1, Math.min(1, dy / containerRadius));
 
-    // 按照你的要求：最大水平移动 16px，最大垂直移动 8px
+    // 比例系数不变，最终视觉位移以 rem 输出。
     const eyeX = ratioX * maxX;
     const eyeY = ratioY * maxY;
 
     setStyle({
-      transform: `translate(${eyeX}px, ${eyeY}px)`,
+      transform: `translate(${eyeX}rem, ${eyeY}rem)`,
     });
   }, [mousePos, maxX, maxY, elementRef, override]);
 

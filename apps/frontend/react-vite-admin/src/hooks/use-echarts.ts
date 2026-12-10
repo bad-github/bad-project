@@ -1,15 +1,19 @@
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import type {ECharts, SetOptionOpts} from 'echarts/core';
 import type {EChartsOption} from 'echarts';
 import echarts from '@/components/echarts/echarts.config';
 import {chartMask} from '@/components/echarts/tool';
 import {useTheme} from '@/hooks/use-theme';
+import {useRemSize} from '@/hooks/use-rem-size';
 
 export default function useEcharts() {
+  const remSize = useRemSize();
   const {resolvedTheme: theme = 'light'} = useTheme();
   const chartInstance = useRef<ECharts>(null);
   const chartRef = useRef<HTMLDivElement>(null);
   const lastOption = useRef<EChartsOption>(null);
+  // 加载由命令式方法控制；保留当前状态，以便缩放时更新仍在显示的遮罩。
+  const loadingRef = useRef(false);
   // 有一些外部hook可能需要注册echarts的其他事件，当实例销毁时需要重新监听，可实例的ref是无法作为依赖的，所以添加一个版本号
   const [version, setVersion] = useState(0);
 
@@ -46,11 +50,24 @@ export default function useEcharts() {
     chartInstance.current?.setOption(options, opts);
   }
 
-  function showLoading() {
-    chartInstance.current?.showLoading({text: 'loading...', maskColor: chartMask[theme]});
-  }
+  const showLoading = useCallback(() => {
+    loadingRef.current = true;
+    // 加载遮罩不继承 option 中的字号，这些参数只接受数字像素。
+    chartInstance.current?.showLoading({
+      text: 'loading...',
+      maskColor: chartMask[theme],
+      fontSize: 0.75 * remSize,
+      spinnerRadius: 0.625 * remSize,
+      lineWidth: 0.3125 * remSize,
+    });
+  }, [remSize, theme]);
+
+  useEffect(() => {
+    if (loadingRef.current) showLoading();
+  }, [showLoading]);
 
   function hideLoading() {
+    loadingRef.current = false;
     chartInstance.current?.hideLoading();
   }
 

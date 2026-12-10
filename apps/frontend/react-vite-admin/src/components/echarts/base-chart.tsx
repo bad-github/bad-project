@@ -4,6 +4,7 @@ import echarts from './echarts.config';
 import {useTheme} from '@/hooks/use-theme';
 import type {ECharts} from 'echarts/core';
 import {chartMask} from './tool';
+import {useRemSize} from '@/hooks/use-rem-size';
 
 type TProps = {
   options: EChartsOption;
@@ -12,6 +13,7 @@ type TProps = {
 };
 
 const BaseChart = (props: TProps) => {
+  const remSize = useRemSize();
   const {resolvedTheme: theme = 'light'} = useTheme();
   const {options, style, loading} = props;
   const chartRef = useRef<HTMLDivElement>(null);
@@ -43,11 +45,18 @@ const BaseChart = (props: TProps) => {
 
   useEffect(() => {
     if (loading) {
-      chartInstance.current?.showLoading({text: 'loading...', maskColor: chartMask[theme]});
+      // 加载遮罩独立于图表 option，字号、旋转半径和线宽需要单独换算为数字像素。
+      chartInstance.current?.showLoading({
+        text: 'loading...',
+        maskColor: chartMask[theme],
+        fontSize: 0.75 * remSize,
+        spinnerRadius: 0.625 * remSize,
+        lineWidth: 0.3125 * remSize,
+      });
     } else {
       chartInstance.current?.hideLoading();
     }
-  }, [loading, theme]);
+  }, [loading, theme, remSize]);
 
   useEffect(() => {
     if (!options) return;

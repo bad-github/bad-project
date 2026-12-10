@@ -29,8 +29,9 @@ export default function Eye({mousePos, variant = 'full', isBlinking, blinkDurati
     return null;
   }, [id, isLookingAtEachOther]);
 
-  const eyeStyle = useMovePosition(eyeRef, mousePos, 16, 12, showPassword ? 'left' : override);
-  const pupilStyle = usePupilPosition(eyeRef, mousePos, 6, 200, showPassword ? 'up-left' : override);
+  const eyeStyle = useMovePosition(eyeRef, mousePos, 1, 0.75, showPassword ? 'left' : override);
+  // 瞳孔活动半径为 size-5 眼眶与 size-2 瞳孔的尺寸差的一半，单位为 rem。
+  const pupilStyle = usePupilPosition(eyeRef, mousePos, (1.25 - 0.5) / 2, 200, showPassword ? 'up-left' : override);
 
   useEffect(() => {
     let lookTimer: ReturnType<typeof setTimeout>;

@@ -10,7 +10,7 @@ export default function Mouth({mousePos}: Mouth) {
   const mouthRef = useRef<HTMLDivElement>(null);
   const showPassword = useSignStore((s) => s.showPassword);
 
-  const style = useMovePosition(mouthRef, mousePos, 16, 8, showPassword ? 'left' : null);
+  const style = useMovePosition(mouthRef, mousePos, 1, 0.5, showPassword ? 'left' : null);
 
   return (
     <div
