@@ -31,7 +31,7 @@ workspace 覆盖 apps/frontend/*、apps/backend/*、packages/* 和 tooling/*。�
 
 ## 环境与首次安装
 
-根 package.json 的 engines 声明 Node.js >=24.22.1、npm >=12.2.0、pnpm >=12.14.0。根工程与子模块均不设置旧的顶层 packageManager；根 devEngines.packageManager 声明 pnpm 版本范围 `^12.14.0`，供 Turbo 识别包管理器，并通过 onFail: error 拒绝不符合开发要求的版本。Turbo 要求该范围仅覆盖一个大版本，因此当前开发工具链使用 pnpm 12；engines 保留最低兼容版本声明。在仓库根目录统一安装工作区依赖时，根约束覆盖该安装流程；子模块独立移出工作区或发布后不会继承根 engines。
+根 package.json 的 engines 声明 Node.js >=24.22.1、npm >=12.2.0、pnpm >=12.14.0；packageManager 固定项目使用 `pnpm@12.14.0`，devEngines.packageManager 另声明工具兼容范围 `^12.14.0`。pnpm-workspace.yaml 的 `pmOnFail: error` 在包管理器版本不匹配时停止，不自动下载或切换 pnpm；`engineStrict: true` 则检查项目和必要依赖声明的 Node.js 兼容范围。安装要求与工具实际使用的精确版本是不同层次，不能只看最低版本。在仓库根目录统一安装工作区依赖时，根约束覆盖该安装流程；子模块独立移出工作区或发布后不会继承根 engines。
 
 ```bash
 pnpm install
@@ -46,6 +46,29 @@ pnpm --filter @workspace/utils add <运行时依赖>
 pnpm --filter @workspace/utils add -D <开发依赖>
 pnpm add -Dw <根工程开发工具>
 ```
+
+## React 版本与 Catalog
+
+React 核心依赖的版本统一在 `pnpm-workspace.yaml` 的默认 `catalog` 中定义：
+
+| 依赖 | 工作区使用版本 | 用途 |
+| --- | --- | --- |
+| react | 19.3.1 | React 运行时 |
+| react-dom | 19.3.1 | DOM 渲染，与 React 保持相同版本 |
+| @types/react | 19.3.0 | React 类型声明，独立于运行时发布 |
+| @types/react-dom | 19.3.0 | React DOM 类型声明 |
+
+根包、维护中的前端应用及 editor 的直接依赖／开发依赖使用 `catalog:`，例如 `"react": "catalog:"`。它表示引用默认 Catalog 中名为 react 的版本，不是 npm 的 latest 标签，也不会自动给没有声明该依赖的包添加依赖。直接依赖仍按原职责放在 dependencies 或 devDependencies 中。
+
+`overrides` 与 Catalog 的职责不同：Catalog 统一声明入口，overrides 强制约束当前工作区的直接和间接依赖解析。四个 React 条目在 overrides 中同样引用 `catalog:`，无需重复填写版本。共享库的 peerDependencies 继续描述对外兼容范围，例如 editor 的 `^19.2.4`，不随内部开发版本机械改成精确值；工作区覆盖不能证明这个范围内所有版本均已验证。
+
+React 核心依赖采用精确值，避免重新解析时无意跨次版本；其他依赖继续保留现有范围。精确声明不替代锁文件：pnpm-lock.yaml 仍需提交，CI 使用 `pnpm install --frozen-lockfile` 验证并复现已提交的解析结果。
+
+日常升级顺序：修改 Catalog 中的目标值，执行 `pnpm install` 更新锁文件和依赖链接，检查 `pnpm -r list react react-dom @types/react @types/react-dom --depth 0`，再执行 `pnpm typecheck` 和相应应用／共享包构建。涉及 React 自定义渲染器时，还需核对其 peerDependencies；例如 react-konva 19.3.2 要求 React 和 React DOM `^19.3.0`。
+
+`pnpm-workspace.yaml` 已就地注释所有现有配置：`packages` 发现工作区包，`engineStrict`／`pmOnFail` 校验工具环境，`catalog` 维护共享版本，`overrides` 控制依赖解析，`allowBuilds` 审批依赖安装脚本，`minimumReleaseAgeExclude` 豁免特定版本的发布等待策略。最后两项不能混淆：豁免发布时间等待不会允许执行安装脚本，禁止依赖安装脚本也不会禁止自己运行 `pnpm build`。
+
+官方参考：[Catalog](https://pnpm.io/catalogs)、[CLI 与环境校验](https://pnpm.io/settings/cli)、[依赖构建脚本](https://pnpm.io/settings/build)、[依赖解析与发布时间策略](https://pnpm.io/settings/dependency-resolution)。
 
 ## TypeScript 配置
 
@@ -293,6 +316,8 @@ ui-base 为 private，不参与 npm 发布。其他可发布包准备好版本�
 
 - [Turborepo 介绍与项目使用说明](./turborepo.md)
 - [React Hook Form 知识点与实践指南](./react-hook-form.md)
+- [Konva 与 react-konva 知识点与实践指南](./konva.md)
+- [图文题答题需求与技术设计](./图文题答题/README.md)
 - [ui-base Storybook 开发指南](./storybook.md)
 - [Next.js SEO 清单](./seo.md)
 - [demo 产物演示](../apps/frontend/demo/README.md)
