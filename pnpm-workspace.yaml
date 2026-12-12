@@ -1,39 +1,72 @@
-packages:
-  - 'packages/*'
-  - 'apps/frontend/*'
-  - 'apps/backend/*'
-  - 'tooling/*'
+# pnpm 12 工作区配置：包的发现、共享版本、解析覆盖和安装脚本规则均在这里维护。
+# 此文件是 YAML，可以直接写注释；各 package.json 是标准 JSON，说明放在这里及 docs/README.md。
+# 官方参考：https://pnpm.io/settings 和 https://pnpm.io/catalogs
 
-# pnpm 12 从工作区配置读取版本约束和依赖覆盖规则。
+# packages：哪些子目录属于同一个 workspace，参与根目录安装、workspace:* 链接和递归命令。
+# 根 package.json 自动属于工作区，不必额外列出。* 只匹配当前层，** 才表示递归。
+# Git 忽略规则不等于工作区排除规则；需要排除本地目录时须显式添加 !路径。
+packages:
+  - 'packages/*' # 共享功能包，例如 editor、utils。
+  - 'apps/frontend/*' # 前端应用，例如 react-vite-admin、next-app、demo。
+  - 'apps/backend/*' # 后端应用。
+  - 'tooling/*' # ESLint、TypeScript、Vitest 等共享工程配置包。
+
+# engineStrict：当前 Node.js 不满足项目或必要依赖的 engines.node 时，安装直接失败。
+# 它只做兼容性检查，不负责下载／切换 Node.js；根 package.json 的 engines 声明最低要求。
 engineStrict: true
-# 校验本机 pnpm 版本，不自动下载或切换包管理器。
+
+# pmOnFail：当前 pnpm 与 packageManager / devEngines.packageManager 要求不符时如何处理。
+# error = 报错停止，保留本机工具版本；download = 下载并切换；warn / ignore = 放宽检查。
+# 本项目选择 error，由开发者自行准备正确的 pnpm，避免运行命令时自动切换工具链。
 pmOnFail: error
 
-overrides:
-  "@types/react": "^19.2.14"
-  "@types/react-dom": "^19.2.3"
-  "react": "^19.2.4"
-  "react-dom": "^19.2.4"
-  "react-router": "^7.13.2"
-  "typescript": "6.0.3"
-  "vitest": "^5.0.5"
-  "zod": "^3.25.0"
-  "@apollo/client": "^4.1.6"
-  "react-arborist": "^3.4.3"
-  "prettier-plugin-tailwindcss": "^0.7.2"
-  "vite-plugin-svgr": "^5.0.0"
-  "eslint-plugin-react-hooks": "^7.1.1"
-  "react-hotkeys-hook": "^5.2.4"
+# catalog：为多包仓库定义可复用的依赖版本。各包写 "react": "catalog:" 即引用同名条目。
+# Catalog 本身不会自动给子包安装依赖，子包仍须在 dependencies / devDependencies 中显式声明。
+# React 核心依赖使用精确版本，让升级成为明确操作；普通依赖继续沿用现有版本范围。
+# React 与 React DOM 保持相同版本；@types 包独立发布，其补丁号不必与运行时相同。
+# 升级流程：修改下列条目 → pnpm install 更新锁文件 → 类型检查及各应用构建／回归。
+# 共享库 peerDependencies 表达对外兼容范围，不改成这里的精确版本。
+catalog:
+  react: '19.3.1'
+  react-dom: '19.3.1'
+  '@types/react': '19.3.0'
+  '@types/react-dom': '19.3.0'
 
-# 明确管理依赖安装脚本；不影响项目自身的 build 等脚本。
+# overrides：根工作区的强制依赖解析规则，既影响直接依赖，也影响间接依赖。
+# 与 catalog 不同，它会覆盖其他包请求的版本，因此修改前必须评估依赖的兼容性。
+# 这里的 catalog: 引用上方同名版本，避免在两个位置重复维护 React 版本号。
+# 此规则只约束当前工作区；不会替代已发布共享库给消费者声明的 peerDependencies。
+overrides:
+  react: 'catalog:'
+  react-dom: 'catalog:'
+  '@types/react': 'catalog:'
+  '@types/react-dom': 'catalog:'
+  # 以下保留既有范围，仅统一本仓库的解析规则，不在本次迁移中升级这些库。
+  'react-router': '^7.13.2' # 路由运行时。
+  typescript: '6.0.3' # 固定编译器，避免各子包使用不同的类型检查语义。
+  vitest: '^5.0.5' # 测试运行器。
+  zod: '^3.25.0' # 当前采用 Zod 3；升级至 4 需单独评估调用兼容性。
+  '@apollo/client': '^4.1.6' # GraphQL 客户端。
+  'react-arborist': '^3.4.3' # 树形组件。
+  'prettier-plugin-tailwindcss': '^0.7.2' # Tailwind 类名格式化插件。
+  'vite-plugin-svgr': '^5.0.0' # SVG 转 React 组件。
+  'eslint-plugin-react-hooks': '^7.1.1' # React Hooks 检查规则。
+  'react-hotkeys-hook': '^5.2.4' # 快捷键 Hook。
+
+# allowBuilds：是否允许依赖在安装阶段执行 preinstall / install / postinstall 等脚本。
+# true = 明确允许，false = 明确禁止；不会禁用自己执行的 pnpm build / pnpm test。
+# pnpm 12 默认对未审批的依赖构建报错；新增构建依赖时应评估后添加规则，不一律放开。
 allowBuilds:
-  '@parcel/watcher': true
-  '@swc/core': true
-  esbuild: true
-  msw: false
-  sharp: false
-  unrs-resolver: false
-# 允许立即安装刚发布的自有 UI 包版本，跳过 minimumReleaseAge 的发布时间等待限制。
-# 仅豁免下列指定版本，不锁定依赖版本；超过等待期限后可移除此项。
+  '@parcel/watcher': true # 文件监听器的原生构建／安装处理。
+  '@swc/core': true # SWC 原生编译器的安装处理。
+  esbuild: true # esbuild 平台二进制的安装与校验。
+  msw: false # 保留原有禁用决定，不执行其安装脚本。
+  sharp: false # 保留原有禁用决定；需要该包原生处理时须单独评估。
+  unrs-resolver: false # 保留原有禁用决定，不执行其安装脚本。
+
+# minimumReleaseAgeExclude：从“版本发布后等待一段时间才安装”的策略中豁免指定包／版本。
+# minimumReleaseAge 的单位是分钟；本文件未显式设置其值，沿用 pnpm 的默认／外部配置。
+# 下方仅豁免自有 UI 包的 0.0.6，便于发布后立即接入；不豁免该包全部未来版本。
+# 这不是版本锁定，也不是允许安装脚本；版本由声明和锁文件决定，脚本仍受 allowBuilds 控制。
 minimumReleaseAgeExclude:
-  - "@badnpm/ui@0.0.6"
+  - '@badnpm/ui@0.0.6'

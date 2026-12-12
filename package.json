@@ -53,8 +53,8 @@
   "devDependencies": {
     "@changesets/cli": "^2.31.0",
     "@types/node": "^25.5.0",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "eslint": "^10.2.1",
     "husky": "^9.1.7",
     "prettier": "^3.8.1",
@@ -64,8 +64,8 @@
     "typescript-eslint": "8.59.1"
   },
   "dependencies": {
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "react-router": "^7.13.2"
   }
 }
