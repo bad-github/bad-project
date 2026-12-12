@@ -53,7 +53,7 @@ export type DataTableProps<T> = Pick<TableOptions<T>, 'data' | 'columns' | 'getR
   'aria-label'?: string;
   /** 是否启用行虚拟化，默认关闭。 */
   virtual?: boolean;
-  /** 虚拟滚动容器的最大高度，默认25rem；数字为CSS像素，字符串为CSS尺寸。 */
+  /** 滚动容器的最大高度；普通模式默认随内容增高，虚拟模式默认25rem。数字为CSS像素，字符串为CSS尺寸。 */
   height?: number | string;
   /** 仅在virtual开启时生效；estimateSize/measureElement的返回值为实际CSS像素。 */
   virtualOptions?: DataTableVirtualOptions;
@@ -82,7 +82,7 @@ export default function DataTable<T>({
   tableClassName,
   'aria-label': ariaLabel,
   virtual = false,
-  height = '25rem',
+  height,
   virtualOptions,
 }: DataTableProps<T>) {
   // TanStack Table 8的table实例内部可变，暂不参与React Compiler自动记忆化；升级兼容版本后可移除此指令。
@@ -101,8 +101,11 @@ export default function DataTable<T>({
   const rows = table.getRowModel().rows;
   const headerGroups = table.getHeaderGroups();
   const columnCount = Math.max(1, table.getVisibleLeafColumns().length);
-  const scrollStyle: CSSProperties & {'--data-table-height'?: string} = virtual
-    ? {'--data-table-height': typeof height === 'number' ? `${height}px` : height}
+  // 限高滚动与虚拟化分别控制：普通表格也可以限高，虚拟表格则默认提供25rem的可视区域。
+  const scrollHeight = height ?? (virtual ? '25rem' : undefined);
+  const hasScrollHeight = scrollHeight != null;
+  const scrollStyle: CSSProperties & {'--data-table-height'?: string} = hasScrollHeight
+    ? {'--data-table-height': typeof scrollHeight === 'number' ? `${scrollHeight}px` : scrollHeight}
     : {};
 
   return (
@@ -110,7 +113,7 @@ export default function DataTable<T>({
       className={cn(
         'bg-card text-card-foreground min-w-0 overflow-hidden rounded-lg border',
         // 使用Table自带的容器承载两个方向的滚动，避免嵌套滚动容器影响吸顶表头。
-        virtual &&
+        hasScrollHeight &&
           '[&>[data-slot=table-container]]:max-h-(--data-table-height) [&>[data-slot=table-container]]:overflow-auto',
         className
       )}
@@ -133,7 +136,7 @@ export default function DataTable<T>({
             ))}
           </colgroup>
         )}
-        <TableHeader className={cn(virtual ? 'bg-muted sticky top-0 z-10' : 'bg-muted/50')}>
+        <TableHeader className={cn(hasScrollHeight ? 'bg-muted sticky top-0 z-10' : 'bg-muted/50')}>
           {headerGroups.map((headerGroup, index) => (
             <TableRow key={headerGroup.id} aria-rowindex={virtual ? index + 1 : undefined}>
               {headerGroup.headers.map((header) => (
