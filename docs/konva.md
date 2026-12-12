@@ -12,19 +12,17 @@
 | 类型与构建示例 | TypeScript **6.0.3**、Vite **8.0.1**、`@types/react`／`@types/react-dom` **19.3.0** |
 | 许可证 | Konva与react-konva均为MIT |
 | React兼容边界 | react-konva 19.3.2要求React与React DOM `^19.3.0`；React 19.2项目应使用官方建议的`~19.2.7`版本线，而不是`^19.2.7` |
-| 仓库接入 | React相关版本由工作区Catalog集中管理；本学习文档不安装Konva依赖，接入前核对应用清单与锁文件 |
-
-本仓库维护中的应用通过`catalog:`引用`pnpm-workspace.yaml`中的精确版本：React／React DOM 19.3.1，类型包19.3.0。Catalog负责统一声明，overrides统一工作区解析，锁文件记录实际安装结果；共享库的peerDependencies保留自身对外兼容范围。其他项目接入时仍需检查React版本，例如`^19.2.4`允许19.3，而固定`19.2.4`不满足本基线的peer要求。
 
 版本依据：[Konva 10.14.0发布说明](https://github.com/konvajs/konva/releases/tag/10.14.0)、[对应包声明](https://github.com/konvajs/konva/blob/10.14.0/package.json)、[react-konva 19.3.2包声明](https://github.com/konvajs/react-konva/blob/v19.3.2/package.json)、[React版本升级说明](https://github.com/konvajs/react-konva/releases/tag/v19.3.0)。这些版本表示文档的固定基线，未来最新版本变化时不自动改变本文的API语义。
 
-本文覆盖从创建画布到手绘板的常用能力。带有“完整示例文件”的代码可按给出的目录保存；局部片段只解释对应API，不应把所有片段直接拼在一个文件中。示例统一使用React函数组件与TypeScript。
+本文按“概念与职责 → 常用API → 代码示例 → 使用边界”的方式组织，面向已掌握React与TypeScript、准备在真实项目中使用Konva的读者。Konva负责Canvas场景、绘制与交互；react-konva让你通过React组件声明这些节点。两者的知识需要一起学习。
 
-建议按“安装 → 基础场景 → 坐标和事件 → 图片／变换 → 完整手绘板 → 性能及工程接入”阅读。所有标题不编号。业务需求另见[图文题答题专题目录](./图文题答题/README.md)，本文不新增对应业务功能。
+代码分为独立组件和局部片段。标有“完整示例文件”的代码可以独立保存；跨文件依赖会在对应章节注明。示例路径仅用于说明导入关系，无需创建整套目录。图片示例需要准备自己的资源。
+
+建议按“场景树 → 图形属性 → React状态 → 事件与坐标 → 缩放、图片、选择变换 → 绘制与历史 → 保存及工程实践”阅读。先掌握单项能力，再阅读综合手绘板。业务需求另见[图文题答题专题目录](./图文题答题/README.md)。
 
 ### 内容导航
 
-- [安装与第一个可运行页面](#安装与第一个可运行页面)
 - [场景树与工作原理](#场景树与工作原理)
 - [图形与常用属性](#图形与常用属性)
 - [react-konva的组件与状态](#react-konva的组件与状态)
@@ -33,6 +31,8 @@
 - [缩放与平移](#缩放与平移)
 - [图片、文本与资源加载](#图片文本与资源加载)
 - [选择、拖动与Transformer](#选择拖动与transformer)
+- [对象增删、属性编辑与层级](#对象增删属性编辑与层级)
+- [自由绘制与撤销重做](#自由绘制与撤销重做)
 - [完整手绘板：画笔、橡皮与历史](#完整手绘板画笔橡皮与历史)
 - [保存、恢复与图像导出](#保存恢复与图像导出)
 - [裁剪、合成、滤镜与自定义图形](#裁剪合成滤镜与自定义图形)
@@ -41,110 +41,6 @@
 - [性能与内存](#性能与内存)
 - [测试、排错与学习路线](#测试排错与学习路线)
 - [官方资料与API覆盖索引](#官方资料与api覆盖索引)
-
-## 安装与第一个可运行页面
-
-### 独立React学习项目
-
-在空目录的独立学习项目中执行；已有项目先检查React兼容性。Vite初始化负责生成构建配置，下面的安装命令固定本文直接使用的依赖版本。
-
-```bash
-pnpm create vite konva-playground --template react-ts
-cd konva-playground
-pnpm add -E react@19.3.1 react-dom@19.3.1 konva@10.14.0 react-konva@19.3.2
-pnpm add -DE typescript@6.0.3 @types/react@19.3.0 @types/react-dom@19.3.0 vite@8.0.1
-pnpm dev
-```
-
-Vite模板的初始化工具版本由执行时决定，本文不依赖其特有业务代码。若包管理器提示peer冲突，先解决版本组合，不用`--force`或忽略peer要求来掩盖问题。React项目不需要另外安装`@types/konva`，这两个库已有类型声明。
-
-已有React 19.3应用可只安装：
-
-```bash
-pnpm add -E konva@10.14.0 react-konva@19.3.2
-```
-
-React 19.2应用可按官方升级说明选择`react-konva@~19.2.7`，但本文的验证基线仍是19.3.2，不将两个版本线当成同一组合。React 18也需要匹配其对应版本线，不能直接安装本基线。
-
-### 文件组织与启动入口
-
-```text
-src/
-├── main.tsx
-├── App.tsx
-└── examples/
-    ├── basic-canvas.tsx
-    ├── use-element-size.ts
-    ├── responsive-canvas.tsx
-    ├── zoom-canvas.tsx
-    ├── use-loaded-image.ts
-    ├── image-canvas.tsx
-    ├── transform-canvas.tsx
-    ├── drawing-model.ts
-    ├── sketch-board.tsx
-    ├── filter-canvas.tsx
-    ├── custom-shape.tsx
-    └── animated-canvas.tsx
-```
-
-先创建下节的`basic-canvas.tsx`，再将`src/App.tsx`设为：
-
-```tsx
-import {BasicCanvas} from './examples/basic-canvas';
-
-export const App = () => <BasicCanvas />;
-```
-
-`src/main.tsx`使用：
-
-```tsx
-import {StrictMode} from 'react';
-import {createRoot} from 'react-dom/client';
-import {App} from './App';
-
-const root = document.getElementById('root');
-if (!root) throw new Error('缺少#root容器');
-createRoot(root).render(<StrictMode><App /></StrictMode>);
-```
-
-Vite生成的`index.html`保留`<div id="root"></div>`及指向`/src/main.tsx`的模块入口。在页面上应能看到蓝色卡片、圆、折线和箭头，拖动卡片后文字随组移动。
-
-学习其他完整示例时，将App中的导入和组件名改为对应导出名即可。多文件示例需按文件名同时保存依赖的Hook或模型文件。涉及图片的示例另外准备`public/sample.png`。
-
-**完整示例文件：`src/examples/basic-canvas.tsx`**
-
-<!-- example: basic-canvas.tsx -->
-```tsx
-import {useState} from 'react';
-import {Arrow, Circle, Group, Layer, Line, Rect, Stage, Text} from 'react-konva';
-
-/** 图形、分组、文字以及拖动后的状态回写。 */
-export const BasicCanvas = () => {
-  const [position, setPosition] = useState({x: 60, y: 80});
-  return (
-    <Stage width={800} height={480}>
-      <Layer>
-        <Rect width={800} height={480} fill="#f8fafc" listening={false} />
-        <Text x={24} y={24} text="拖动蓝色卡片" fontSize={20} fill="#0f172a" />
-        <Group
-          x={position.x}
-          y={position.y}
-          draggable
-          onDragEnd={(event) => setPosition({x: event.target.x(), y: event.target.y()})}
-        >
-          <Rect width={180} height={100} cornerRadius={12} fill="#2563eb" />
-          <Text x={16} y={32} text="Group 内的文字" fontSize={18} fill="white" listening={false} />
-        </Group>
-        <Circle x={360} y={130} radius={42} fill="#f59e0b" stroke="#92400e" strokeWidth={2} />
-        <Line points={[300, 260, 400, 220, 480, 280]} stroke="#16a34a" strokeWidth={4} />
-        <Arrow points={[540, 100, 700, 180]} stroke="#7c3aed" fill="#7c3aed" strokeWidth={3} />
-      </Layer>
-    </Stage>
-  );
-};
-```
-
-这个示例没有手动调用`new Konva.Stage()`。react-konva会创建节点、绑定事件并处理React子树的挂载／卸载。
 
 ## 场景树与工作原理
 
@@ -192,6 +88,45 @@ stage.add(layer);
 layer.add(new Konva.Rect({x: 20, y: 20, width: 100, height: 80, fill: 'blue'}));
 // 所属页面销毁时调用stage.destroy()。
 ```
+
+### 用节点组合表达一个场景
+
+适用场景：理解图形属性、绘制顺序、Group的整体移动，以及拖动后将位置写回React状态。图形显示尺寸与Group局部坐标可结合下一节一起阅读。
+
+**完整示例文件：`src/examples/basic-canvas.tsx`**
+
+<!-- example: basic-canvas.tsx -->
+```tsx
+import {useState} from 'react';
+import {Arrow, Circle, Group, Layer, Line, Rect, Stage, Text} from 'react-konva';
+
+/** 图形、分组、文字以及拖动后的状态回写。 */
+export const BasicCanvas = () => {
+  const [position, setPosition] = useState({x: 60, y: 80});
+  return (
+    <Stage width={800} height={480}>
+      <Layer>
+        <Rect width={800} height={480} fill="#f8fafc" listening={false} />
+        <Text x={24} y={24} text="拖动蓝色卡片" fontSize={20} fill="#0f172a" />
+        <Group
+          x={position.x}
+          y={position.y}
+          draggable
+          onDragEnd={(event) => setPosition({x: event.target.x(), y: event.target.y()})}
+        >
+          <Rect width={180} height={100} cornerRadius={12} fill="#2563eb" />
+          <Text x={16} y={32} text="Group 内的文字" fontSize={18} fill="white" listening={false} />
+        </Group>
+        <Circle x={360} y={130} radius={42} fill="#f59e0b" stroke="#92400e" strokeWidth={2} />
+        <Line points={[300, 260, 400, 220, 480, 280]} stroke="#16a34a" strokeWidth={4} />
+        <Arrow points={[540, 100, 700, 180]} stroke="#7c3aed" fill="#7c3aed" strokeWidth={3} />
+      </Layer>
+    </Stage>
+  );
+};
+```
+
+这个示例没有手动调用`new Konva.Stage()`。react-konva会创建节点、绑定事件并处理React子树的挂载／卸载。
 
 参考：[Konva概述](https://konvajs.org/docs/overview.html)。
 
@@ -341,6 +276,37 @@ react-konva的事件属性使用`onPointerDown`、`onDragEnd`等命名方式。�
 
 只读画布仍可允许缩放、滚动、导出等阅读行为。可写权限应控制画笔、拖动、变换、清空和导入等所有文档修改入口，而不仅是一个画笔按钮；服务端权限另由业务系统保证。
 
+### 点击选择与空白取消
+
+下面是独立组件。点击矩形保存它的业务ID，点击空白清除选择。选中状态由数据决定，边框只是状态的可视化。
+
+```tsx
+import {useState} from 'react';
+import {Layer, Rect, Stage} from 'react-konva';
+
+export const SelectionCanvas = () => {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  return (
+    <Stage width={600} height={320} onPointerDown={(event) => {
+      if (event.target === event.target.getStage()) setSelectedId(null);
+    }}>
+      <Layer>
+        <Rect x={40} y={40} width={140} height={80} fill="#60a5fa"
+          stroke={selectedId === 'card' ? '#1d4ed8' : undefined}
+          strokeWidth={3}
+          onPointerDown={(event) => {
+            event.cancelBubble = true;
+            setSelectedId('card');
+          }}
+        />
+      </Layer>
+    </Stage>
+  );
+};
+```
+
+这里阻止冒泡便于后续增加父组交互；即使不阻止，Stage中的空白判断也不会把矩形误判为空白。需要右键菜单时先处理原生`contextmenu`默认行为，再保存菜单位置与目标ID。
+
 ### Pointer捕获及取消
 
 跟踪一个活动`pointerId`，避免第二根手指接入同一条线。需要在画布外接到结束事件时，可以对原生事件目标调用Pointer捕获，完成后释放。清理捕获、帧任务和临时数据需要能重复执行。
@@ -364,6 +330,53 @@ react-konva的事件属性使用`onPointerDown`、`onDragEnd`等命名方式。�
 内容Group内可调用`group.getRelativePointerPosition()`；或复制其绝对变换矩阵，求逆后转换Stage指针。不要直接把`clientX/clientY`保存成业务笔迹。
 
 缩放改变显示变换，不反复改写全部点集。设备像素比影响Canvas实际缓冲大小，不应再乘进持久化坐标。
+
+### 在变换后的Group中准确落点
+
+适用场景：图片标注、缩放后的白板、带旋转的分组。下面Group同时平移和缩放，点击后仍能把圆心放到指针处。
+
+```tsx
+import type Konva from 'konva';
+import {useRef, useState} from 'react';
+import {Circle, Group, Layer, Stage} from 'react-konva';
+
+type Mark = {id: string; x: number; y: number};
+
+export const RelativePointCanvas = () => {
+  const groupRef = useRef<Konva.Group | null>(null);
+  const [marks, setMarks] = useState<Mark[]>([]);
+  return (
+    <Stage width={600} height={360} onPointerDown={() => {
+      const point = groupRef.current?.getRelativePointerPosition();
+      if (!point) return;
+      const mark = {id: crypto.randomUUID(), x: point.x, y: point.y};
+      setMarks((current) => [...current, mark]);
+    }}>
+      <Layer>
+        <Group ref={groupRef} x={80} y={40} scaleX={1.5} scaleY={1.5}>
+          {marks.map((mark) => (
+            <Circle key={mark.id} x={mark.x} y={mark.y} radius={6} fill="#ef4444" />
+          ))}
+        </Group>
+      </Layer>
+    </Stage>
+  );
+};
+```
+
+例如Stage内的点为`(230, 190)`，对应Group内的逻辑点为`(100, 100)`。保存的是后者，修改Group缩放不需要重写marks。
+
+底层等价写法如下。复制矩阵再求逆，避免修改节点本身的变换；`group`为目标内容Group，`stage`为其所属Stage。
+
+```ts
+const pointer = stage.getPointerPosition();
+if (pointer) {
+  const local = group.getAbsoluteTransform().copy().invert().point(pointer);
+  console.log(local);
+}
+```
+
+参考：[相对指针坐标](https://konvajs.org/docs/sandbox/Relative_Pointer_Position.html)。
 
 ### 完整的容器尺寸Hook
 
@@ -586,6 +599,18 @@ Canvas导出或像素滤镜访问可能受跨域污染限制。应在加载前�
 
 `Text`适合标签和画布内文字，可配置`width`、`fontSize`、`fontFamily`、`align`、`wrap`和`lineHeight`。设置宽度后可以自动换行，但它不是HTML排版引擎，也不会自动渲染Markdown和LaTeX。
 
+下面是Layer内的局部片段：固定宽度、按字换行。行高使用比例，`lineHeight={1.5}`表示字号的1.5倍。
+
+```tsx
+<Text
+  x={24} y={24} width={260}
+  text="这是一段需要自动换行的画布文字。"
+  fontSize={20} fontFamily="sans-serif"
+  lineHeight={1.5} wrap="char" align="left"
+  fill="#0f172a"
+/>
+```
+
 字体异步加载会影响测量和换行；需要稳定排版时先等待相应字体就绪，再确定资源或布局。可编辑文字常用DOM输入框叠加在对应位置，结束编辑后写回Text数据；普通Text节点本身不是原生textarea。
 
 参考：[React图片](https://konvajs.org/docs/react/Images.html)、[跨域画布](https://konvajs.org/docs/posts/Tainted_Canvas.html)、[Text API](https://konvajs.org/api/Konva.Text.html)。
@@ -669,6 +694,196 @@ export const TransformCanvas = () => {
 
 参考：[React Transformer](https://konvajs.org/docs/react/Transformer.html)。
 
+## 对象增删、属性编辑与层级
+
+### 用数组管理场景，用ID识别对象
+
+适用场景：海报编辑器、图片标注、简单流程图。一个对象的数据应足以重建对应节点。选中ID属于编辑器状态，位置、尺寸、颜色属于文档数据；属性面板和拖动事件修改同一份数据。
+
+下面是独立组件，串联新增、选择、拖动、颜色修改、置顶、删除与DOM工具栏。Transformer可沿用上一节的绑定方式扩展。
+
+```tsx
+import {useState} from 'react';
+import {Layer, Rect, Stage} from 'react-konva';
+
+type RectItem = {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fill: string;
+};
+
+export const ObjectEditor = () => {
+  const [items, setItems] = useState<RectItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = items.find((item) => item.id === selectedId);
+  const updateItem = (id: string, patch: Partial<Omit<RectItem, 'id'>>) => {
+    setItems((current) => current.map((item) => item.id === id ? {...item, ...patch} : item));
+  };
+  return (
+    <div>
+      <button onClick={() => {
+        const item: RectItem = {
+          id: crypto.randomUUID(), x: 40, y: 40,
+          width: 120, height: 80, fill: '#60a5fa',
+        };
+        setItems((current) => [...current, item]);
+        setSelectedId(item.id);
+      }}>新增矩形</button>
+      <button disabled={!selected} onClick={() => {
+        setItems((current) => current.filter((item) => item.id !== selectedId));
+        setSelectedId(null);
+      }}>删除</button>
+      <button disabled={!selected} onClick={() => {
+        setItems((current) => {
+          const target = current.find((item) => item.id === selectedId);
+          return target ? [...current.filter((item) => item.id !== selectedId), target] : current;
+        });
+      }}>置顶</button>
+      {selected && (
+        <label>填充色
+          <input type="color" value={selected.fill}
+            onChange={(event) => updateItem(selected.id, {fill: event.target.value})} />
+        </label>
+      )}
+      <Stage width={600} height={360} onPointerDown={(event) => {
+        if (event.target === event.target.getStage()) setSelectedId(null);
+      }}>
+        <Layer>
+          {items.map((item) => (
+            <Rect key={item.id} {...item} draggable
+              stroke={item.id === selectedId ? '#1d4ed8' : undefined}
+              strokeWidth={2}
+              onPointerDown={() => setSelectedId(item.id)}
+              onDragEnd={(event) => updateItem(item.id, {
+                x: event.target.x(), y: event.target.y(),
+              })}
+            />
+          ))}
+        </Layer>
+      </Stage>
+    </div>
+  );
+};
+```
+
+数组后面的对象后绘制，所以置顶操作把对象移到末尾。React场景应通过数据顺序控制层级，避免仅调用`moveToTop()`导致保存数据与界面顺序不一致。这里selected由items和selectedId直接推导，无需再保存一份选中对象副本。
+
+### 拖动边界、吸附与多选
+
+约束需要先确定坐标系。对于没有旋转、缩放、嵌套Group的矩形，下面的局部片段限制它留在`600 × 360`的Stage中；`item`来自上述列表。约束在拖动过程中生效，结束时仍通过`onDragEnd`写回状态。
+
+```tsx
+<Rect {...item} draggable dragBoundFunc={(position) => ({
+  x: Math.max(0, Math.min(600 - item.width, position.x)),
+  y: Math.max(0, Math.min(360 - item.height, position.y)),
+})} />
+```
+
+`dragBoundFunc`接收和返回的是绝对位置。存在父级变换时，先转换到文档坐标执行约束，再转回绝对坐标；不能直接拿局部width去限制绝对坐标。网格吸附可在文档坐标中使用`Math.round(x / gridSize) * gridSize`，并决定是在拖动过程中还是结束时吸附。
+
+多选需要保存ID集合，并把对应节点一次交给`transformer.nodes(nodes)`。框选可用`getClientRect()`与选择框做包围盒相交测试，但这只是矩形近似；旋转对象、线和透明区域的精确选择需要另外定义规则。
+
+参考：[React层级顺序](https://konvajs.org/docs/react/zIndex.html)、[拖动约束](https://konvajs.org/docs/drag_and_drop/Simple_Drag_Bounds.html)。
+
+## 自由绘制与撤销重做
+
+### 一笔线就是一份点集
+
+`Line.points`使用扁平数组`[x1, y1, x2, y2, ...]`。按下时创建一笔，移动时追加点，抬起时结束。画笔和橡皮都可以表示为Line，区别是合成模式。先理解这一过程，再考虑帧调度和Pointer捕获。
+
+下面是面向鼠标的独立学习组件，离开画布即结束当前笔画。它没有缩放、触摸接管和历史管理；后面的综合示例会补齐这些能力。
+
+```tsx
+import {useRef, useState} from 'react';
+import {Layer, Line, Stage} from 'react-konva';
+
+type SimpleStroke = {
+  id: string;
+  tool: 'pen' | 'eraser';
+  points: number[];
+};
+
+export const SimpleDrawing = () => {
+  const [tool, setTool] = useState<SimpleStroke['tool']>('pen');
+  const [strokes, setStrokes] = useState<SimpleStroke[]>([]);
+  const activeId = useRef<string | null>(null);
+  const endStroke = () => { activeId.current = null; };
+  return (
+    <div>
+      <button onClick={() => setTool('pen')}>画笔</button>
+      <button onClick={() => setTool('eraser')}>橡皮</button>
+      <Stage width={600} height={360}
+        onMouseDown={(event) => {
+          if (event.evt.button !== 0) return;
+          const point = event.target.getStage()?.getPointerPosition();
+          if (!point) return;
+          const stroke: SimpleStroke = {
+            id: crypto.randomUUID(), tool,
+            points: [point.x, point.y, point.x, point.y],
+          };
+          activeId.current = stroke.id;
+          setStrokes((current) => [...current, stroke]);
+        }}
+        onMouseMove={(event) => {
+          if ((event.evt.buttons & 1) === 0) { endStroke(); return; }
+          const id = activeId.current;
+          const point = event.target.getStage()?.getPointerPosition();
+          if (!id || !point) return;
+          setStrokes((current) => current.map((stroke) => stroke.id === id
+            ? {...stroke, points: [...stroke.points, point.x, point.y]}
+            : stroke));
+        }}
+        onMouseUp={endStroke}
+        onMouseLeave={endStroke}
+      >
+        <Layer>
+          {strokes.map((stroke) => (
+            <Line key={stroke.id} points={stroke.points} stroke="#2563eb"
+              strokeWidth={stroke.tool === 'eraser' ? 20 : 4}
+              lineCap="round" lineJoin="round" listening={false}
+              globalCompositeOperation={stroke.tool === 'eraser' ? 'destination-out' : 'source-over'}
+            />
+          ))}
+        </Layer>
+      </Stage>
+    </div>
+  );
+};
+```
+
+起点重复一次是为了让点按也有可见笔迹。这里每次移动都更新React状态，便于理解；长笔画、大量历史笔迹应改为ref暂存与按帧预览。不能直接`push`进历史中的points，否则撤销时旧记录也会变化。
+
+### 历史记录保存什么
+
+撤销重做保存业务状态，不要求对Stage做JSON快照。最直观的结构是：
+
+```ts
+type History<T> = {past: T[]; present: T; future: T[]};
+
+// 纯函数：一次完整用户操作结束后提交。
+const commit = <T,>(history: History<T>, next: T): History<T> => ({
+  past: [...history.past, history.present],
+  present: next,
+  future: [],
+});
+```
+
+| 动作 | 状态变化 | 提交时机 |
+| --- | --- | --- |
+| 新增笔画 | present加入完整笔画，旧present进入past | 抬笔时 |
+| 拖动图形 | 替换目标图形的位置 | dragend时 |
+| 缩放旋转 | 写入归一化尺寸与角度 | transformend时 |
+| 撤销 | past最后一项成为present，旧present进入future | 点击撤销 |
+| 重做 | future第一项成为present，旧present进入past | 点击重做 |
+| 撤销后继续编辑 | 提交新状态并清空future | 新操作完成时 |
+
+不要每个移动点都生成一次历史，否则一次撤销只会退回一个采样点。大型文档可保存操作或差量，并限制历史长度；下面的drawing-model给出可直接配合手绘板使用的撤销、重做实现。
+
+参考：[React自由绘画](https://konvajs.org/docs/react/Free_Drawing.html)、[React撤销重做](https://konvajs.org/docs/react/Undo-Redo.html)。
+
 ## 完整手绘板：画笔、橡皮与历史
 
 ### 示例能力和文件关系
@@ -680,7 +895,7 @@ src/examples/drawing-model.ts：业务类型、历史状态、JSON校验
 src/examples/sketch-board.tsx：输入与Konva绘制、工具栏
 ```
 
-将App改为`import {SketchBoard} from './examples/sketch-board'`并返回`<SketchBoard />`。浏览器使用localhost或HTTPS，以便支持`crypto.randomUUID()`及现代Pointer API。
+使用时导入并渲染`<SketchBoard />`。浏览器使用localhost或HTTPS，以便支持`crypto.randomUUID()`及现代Pointer API。
 
 ### 数据模型与历史
 
@@ -1291,18 +1506,20 @@ DOM模拟环境不自动具备完整Canvas绘图。需要像素、命中和真�
 
 ### 建议练习路线
 
-1. 运行BasicCanvas，改变图形属性和分组原点。
-2. 运行ResponsiveCanvas，区分文档尺寸与容器尺寸。
-3. 运行ZoomCanvas，验证缩放时指针下的内容不漂移。
-4. 运行ImageCanvas，分别测试存在的图片、错误路径和跨域资源。
-5. 运行TransformCanvas，检查保存数据中的尺寸、scale及角度。
-6. 运行SketchBoard，验证橡皮顺序、历史、JSON往返及只读。
-7. 尝试多画布切换，确认临时输入和Effect被清理。
-8. 最后再接入真实应用的身份、权限、网络、保存与恢复。
+1. 修改BasicCanvas的图形属性和分组原点，解释局部坐标和绘制顺序。
+2. 在SelectionCanvas中增加第二个对象，在RelativePointCanvas中增加旋转，验证选择与落点。
+3. 运行ResponsiveCanvas，区分文档尺寸与容器尺寸。
+4. 运行ZoomCanvas，验证缩放时指针下的内容不漂移。
+5. 运行ImageCanvas，分别测试存在的图片、错误路径和跨域资源。
+6. 运行TransformCanvas，检查保存数据中的尺寸、scale及角度。
+7. 用ObjectEditor做一个标注编辑器，增加尺寸面板和拖动边界，再接入Transformer。
+8. 阅读SimpleDrawing后再运行SketchBoard，验证橡皮顺序、历史、JSON往返及只读。
+9. 尝试多画布切换，确认临时输入和Effect被清理。
+10. 最后再接入真实应用的身份、权限、网络、保存与恢复。
 
 ### 本文示例验证范围
 
-本文完整示例使用文首固定版本在独立临时环境进行严格TypeScript检查及Vite生产构建，模型还检查历史操作与JSON往返。仓库业务代码和依赖未因此修改。
+原有完整示例曾按文首固定版本进行严格TypeScript检查、Vite生产构建及模型往返检查。本次调整对照官方API，检查了全文28个TypeScript／TSX代码块的转译语法、Markdown代码围栏及导航锚点，均通过。转译语法检查不包含依赖解析与语义类型检查；新增示例尚未进行完整类型检查或浏览器运行验证，不能把原有验证结论扩展到新增示例。仓库业务代码和依赖未因此修改。
 
 上述检查不能代替真实浏览器及手写笔设备验证。Pointer捕获、移动端手势、图层合成效果、跨域导出和长时性能需要按目标浏览器／设备完成运行验证，本文不将未执行的验证记为通过。
 

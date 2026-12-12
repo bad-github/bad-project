@@ -5,7 +5,6 @@ import {
   HomeIcon,
   RouteIcon,
   Rows4Icon,
-  UserIcon,
   WaypointsIcon,
   ComponentIcon,
   SparklesIcon,
@@ -74,7 +73,6 @@ export const routes: TRoute[] = [
                 path: 'user',
                 key: 'user',
                 title: 'system.user',
-                icon: <UserIcon />,
                 // 默认取default导出，若是具名导出可以手动包一层
                 // import('./MyComponent').then(module => ({
                 //   default: module.MyComponent
@@ -200,7 +198,7 @@ export const routes: TRoute[] = [
                 key: 'use-transition',
                 title: 'react.useTransition',
                 Component: lazy(() => import('@/page/react-api/use-transition')),
-              }
+              },
             ],
           },
           {
@@ -440,6 +438,138 @@ export const routes: TRoute[] = [
               //   title: 'lib.lucide',
               //   Component: lazy(() => import('@/page/open-source-lib/lucide')),
               // },
+              {
+                path: 'konva',
+                key: 'konva',
+                title: 'Konva',
+                // 每页聚焦一个核心主题；其他示例可复用基础能力，但不重复展开讲解。
+                children: [
+                  {
+                    index: true,
+                    key: 'konva-index',
+                    title: '默认跳转',
+                    loader: () => redirect('basic-scene'),
+                  },
+                  {
+                    path: 'basic-scene',
+                    key: 'konva-basic-scene',
+                    title: '场景树与分组',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/basic-scene')),
+                  },
+                  {
+                    path: 'shapes',
+                    key: 'konva-shapes',
+                    // 图片、文字和自定义图形在各自页面讲解。
+                    title: '基础图形与样式',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/shapes')),
+                  },
+                  {
+                    path: 'events',
+                    key: 'konva-events',
+                    title: '事件传播与命中检测',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/events')),
+                  },
+                  {
+                    path: 'coordinates',
+                    key: 'konva-coordinates',
+                    title: '坐标系与转换',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/coordinates')),
+                  },
+                  {
+                    path: 'responsive',
+                    key: 'konva-responsive',
+                    title: '容器尺寸适配',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/responsive')),
+                  },
+                  {
+                    path: 'zoom-pan',
+                    key: 'konva-zoom-pan',
+                    title: '视口缩放与平移',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/zoom-pan')),
+                  },
+                  {
+                    path: 'images',
+                    key: 'konva-images',
+                    title: '图片资源加载',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/images')),
+                  },
+                  {
+                    path: 'text',
+                    key: 'konva-text',
+                    title: '文本排版',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/text')),
+                  },
+                  {
+                    path: 'transformer',
+                    key: 'konva-transformer',
+                    title: '图形尺寸与旋转',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/transformer')),
+                  },
+                  {
+                    path: 'object-editor',
+                    key: 'konva-object-editor',
+                    // 统一讲解state/ref、对象增删改与节点顺序，避免另建状态示例重复讲解。
+                    title: '状态驱动与对象管理',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/object-editor')),
+                  },
+                  {
+                    path: 'free-drawing',
+                    key: 'konva-free-drawing',
+                    // 合成模式在这里结合橡皮讲解，裁剪页只负责区域显示约束。
+                    title: '画笔与橡皮',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/free-drawing')),
+                  },
+                  {
+                    path: 'history',
+                    key: 'konva-history',
+                    title: '撤销与重做',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/history')),
+                  },
+                  {
+                    path: 'serialization',
+                    key: 'konva-serialization',
+                    title: '文档保存与恢复',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/serialization')),
+                  },
+                  {
+                    path: 'export',
+                    key: 'konva-export',
+                    title: '图片导出',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/export')),
+                  },
+                  {
+                    path: 'clipping',
+                    key: 'konva-clipping',
+                    title: '区域裁剪',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/clipping')),
+                  },
+                  {
+                    path: 'filters',
+                    key: 'konva-filters',
+                    // 聚焦滤镜效果；缓存与重绘策略统一在性能页讲解。
+                    title: '图像滤镜',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/filters')),
+                  },
+                  {
+                    path: 'custom-shape',
+                    key: 'konva-custom-shape',
+                    title: '自定义图形',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/custom-shape')),
+                  },
+                  {
+                    path: 'animation',
+                    key: 'konva-animation',
+                    title: '节点动画',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/animation')),
+                  },
+                  {
+                    path: 'performance',
+                    key: 'konva-performance',
+                    title: '缓存与重绘优化',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/performance')),
+                  },
+                ],
+              },
               {
                 path: 'pdfjs-dist',
                 key: 'pdfjs-dist',
