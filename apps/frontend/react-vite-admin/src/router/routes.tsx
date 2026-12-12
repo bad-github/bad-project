@@ -1,4 +1,4 @@
-import {redirect} from 'react-router';
+import {redirect, replace} from 'react-router';
 import {
   ChartAreaIcon,
   CogIcon,
@@ -513,29 +513,10 @@ export const routes: TRoute[] = [
                     Component: lazy(() => import('@/page/open-source-lib/konva/object-editor')),
                   },
                   {
-                    path: 'free-drawing',
-                    key: 'konva-free-drawing',
-                    // 合成模式在这里结合橡皮讲解，裁剪页只负责区域显示约束。
-                    title: '画笔与橡皮',
-                    Component: lazy(() => import('@/page/open-source-lib/konva/free-drawing')),
-                  },
-                  {
-                    path: 'history',
-                    key: 'konva-history',
-                    title: '撤销与重做',
-                    Component: lazy(() => import('@/page/open-source-lib/konva/history')),
-                  },
-                  {
-                    path: 'serialization',
-                    key: 'konva-serialization',
-                    title: '文档保存与恢复',
-                    Component: lazy(() => import('@/page/open-source-lib/konva/serialization')),
-                  },
-                  {
-                    path: 'export',
-                    key: 'konva-export',
-                    title: '图片导出',
-                    Component: lazy(() => import('@/page/open-source-lib/konva/export')),
+                    path: 'drawing-board',
+                    key: 'konva-drawing-board',
+                    title: '手绘画板',
+                    Component: lazy(() => import('@/page/open-source-lib/konva/drawing-board')),
                   },
                   {
                     path: 'clipping',
@@ -836,6 +817,12 @@ export const routes: TRoute[] = [
     icon: <HomeIcon />,
     Component: lazy(() => import('@/page/sign/update-password')),
   },
+  // 主布局的子路由生成导航菜单；旧地址只保留跳转。
+  ...['free-drawing', 'history', 'serialization', 'export'].map((path) => ({
+    path: `/open-source-lib/konva/${path}`,
+    key: `konva-${path}-redirect`,
+    loader: () => replace('/open-source-lib/konva/drawing-board'),
+  })),
   {
     path: '*', // 通配符路由必须放最后
     key: '404',
