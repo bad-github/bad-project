@@ -1,11 +1,13 @@
 import {useRemSize} from '@/hooks/use-rem-size';
-import {type RefObject, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {type RefObject, useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   type ColumnDef,
+  type ExpandedState,
   getCoreRowModel,
   getExpandedRowModel,
   getSortedRowModel,
   type SortingState,
+  type Row,
   useReactTable,
 } from '@tanstack/react-table';
 import {useMeasure} from 'react-use';
@@ -25,6 +27,7 @@ import ExpandCell from '@/components/tanstack/expand-cell';
 import DragTh from './drag-th';
 import {TableBody} from './table-body';
 import {makeData, type Person} from '../tool';
+import {getChildRowCount, rootRowCount, setSubRows} from './data';
 import classes from './index.module.less';
 
 /**
@@ -33,7 +36,7 @@ import classes from './index.module.less';
  * (2)表头的包裹容器需要设置最大宽度
  *     (2.1)设置overflow-x:hidden，隐藏横向滚动条（但仍能通过鼠标滚轴或触控板手势滚动），也可设置滚动条高度为0
  *     (2.2)设置overflow-y:scroll，强制滚动对齐，注意表头滚动条的宽度必须和表体宽度一致，通过css变量实现
- * (3)表体包裹容器需要设置最大高度，width:'100%'
+ * (3)外层宽度为列宽总和加纵向滚动条占位，最大不超过可用宽度；表体包裹容器需要设置最大高度
  *     (2.1)需要设置overflow:auto
  * (4)表头需要跟随表体滚动，通过scrollLeft实现
  */
@@ -42,8 +45,10 @@ export default function MultipleFeatureTable() {
   const remSize = useRemSize();
   // 维持 TanStack 原有的内部列宽状态与拖动更新顺序，所有数字尺寸都是实际 CSS 像素。
   const previousRemSize = useRef(remSize);
-  const [data, _setData] = useState(() => makeData(500, 10, 5));
-  const [expanded, setExpanded] = useState({});
+  // 虚拟列表只减少DOM，不能减少makeData的工作量；首屏只生成可见层级的500个根节点。
+  const [data, setData] = useState(() => makeData(rootRowCount));
+  const nextRowId = useRef(rootRowCount);
+  const [expanded, setExpanded] = useState<ExpandedState>({});
   const [sorting, setSorting] = useState<SortingState>([]);
   const [tableWrapperRef, {height}] = useMeasure<HTMLDivElement>();
   const {ref: tbodyWrapperRef, isScrollable, scrollbarWidth} = useScrollable();
@@ -76,6 +81,16 @@ export default function MultipleFeatureTable() {
     })
   );
 
+  const loadSubRows = useCallback((row: Row<Person>): Promise<void> => {
+    const count = getChildRowCount(row.depth);
+    if (count === 0 || row.original.subRows) return Promise.resolve();
+    // 各次makeData调用内部ID都会从1开始，这里分配跨批次唯一ID，确保排序、折叠和加载态定位稳定。
+    const children = makeData(count).map((child) => ({...child, id: ++nextRowId.current}));
+    setData((current) => setSubRows(current, row.original.id, children));
+    // 本地生成无须等待网络，保留ExpandCell的Promise接口；已加载的子节点折叠后会继续保留。
+    return Promise.resolve();
+  }, []);
+
   // 列宽按 12.5rem 设置；TanStack 的列宽与拖动坐标均使用实际 CSS 像素。
   const columns = useMemo<ColumnDef<Person>[]>(() => {
     return [
@@ -85,13 +100,7 @@ export default function MultipleFeatureTable() {
         accessorKey: 'firstName',
         header: 'First Name',
         cell: (cellProps) => (
-          <ExpandCell
-            addSubRows={() => {
-              console.log('动态展开');
-              return Promise.resolve();
-            }}
-            {...cellProps}
-          />
+          <ExpandCell addSubRows={() => loadSubRows(cellProps.row)} getRowId={() => cellProps.row.id} {...cellProps} />
         ),
       },
       {
@@ -131,7 +140,7 @@ export default function MultipleFeatureTable() {
         header: 'Status',
       },
     ];
-  }, [remSize]);
+  }, [remSize, loadSubRows]);
   const [columnOrder, setColumnOrder] = useState<string[]>(columns.map((c) => c.id!));
 
   const table = useReactTable({
@@ -148,7 +157,10 @@ export default function MultipleFeatureTable() {
       sorting, // 行排序
     },
     columnResizeMode: 'onChange',
+    getRowId: (row) => String(row.id),
     getSubRows: (row) => row.subRows,
+    // 未生成subRows的节点仍需显示展开入口；getSubRows本身不能异步加载数据。
+    getRowCanExpand: (row) => getChildRowCount(row.depth) > 0,
     onExpandedChange: setExpanded,
     onColumnOrderChange: setColumnOrder,
     onSortingChange: setSorting,
@@ -210,6 +222,9 @@ export default function MultipleFeatureTable() {
       collisionDetection={closestCenter}
       modifiers={[restrictToHorizontalAxis, restrictToParentElement]}
       onDragEnd={handleDragEnd}
+      onDragCancel={() => {
+        if (tbodyWrapperRef.current) tbodyWrapperRef.current.style.overflowY = 'scroll';
+      }}
       sensors={sensors}
       onDragStart={() => {
         if (tbodyWrapperRef.current) {
@@ -219,8 +234,12 @@ export default function MultipleFeatureTable() {
     >
       <div className={classes.featureTable}>
         <div className={classes.tableWrapper} ref={tableWrapperRef}>
-          {/* 通常是这里设置表格宽度table.getTotalSize()，但现在为了滚动布局将表头和表体分开了，所以需要分别设置 */}
-          <div className={classes.table} style={{...columnSizeVars}}>
+          {/* 宽屏按列总宽度收拢，让滚动条紧贴末列；额外预留滚动条占位，避免它挤出横向滚动。
+              窄屏由 max-width: 100% 限制外层宽度，表体内部仍保留完整列宽并横向滚动。 */}
+          <div
+            className={classes.table}
+            style={{...columnSizeVars, width: table.getTotalSize() + (isScrollable ? scrollbarWidth : 0)}}
+          >
             <div
               ref={theadWrapperRef}
               className={classes.thead}

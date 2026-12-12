@@ -1,7 +1,7 @@
 import {useTranslation} from 'react-i18next';
 
 import {BadEmpty} from '@badnpm/ui';
-import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   type ExpandedState,
   type Row,
@@ -148,7 +148,7 @@ export default function TanstackTableDiv<T>(props: TanstackTableProps<T>) {
 function VirtualTableBody({table, tbodyWrapperRef}: TableBodyProps) {
   const {rows} = table.getRowModel();
   const remSize = useRemSize();
-  const rowVirtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
+  const rowVirtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: rows.length,
     // 预估行高为 2rem，与样式中的最小行高一致；实际高度由虚拟列表测量。
     estimateSize: () => 2 * remSize,
@@ -167,11 +167,20 @@ function VirtualTableBody({table, tbodyWrapperRef}: TableBodyProps) {
 
   return (
     <>
-      <tbody className={classes.tbody} style={{height: `${rowVirtualizer.getTotalSize()}px`}}>
+      {/* 本组件采用 div + flex 布局，虚拟分支也使用 div；tbody/tr/td 需要合法的原生 table 层级。
+          表体保留完整列宽，横向溢出交给外层滚动容器，确保表头仍能跟随滚动。 */}
+      <div
+        className={classes.tbody}
+        style={{
+          height: `${rowVirtualizer.getTotalSize()}px`,
+          width: `${table.getTotalSize()}rem`,
+          position: 'relative',
+        }}
+      >
         {rowVirtualizer.getVirtualItems().map((virtualRow) => {
           const row = rows[virtualRow.index] as Row<any>;
           return (
-            <tr
+            <div
               className={classes.tr}
               data-index={virtualRow.index}
               ref={(node) => rowVirtualizer.measureElement(node)}
@@ -180,7 +189,7 @@ function VirtualTableBody({table, tbodyWrapperRef}: TableBodyProps) {
             >
               {row.getVisibleCells().map((cell) => {
                 return (
-                  <td
+                  <div
                     className={classes.td}
                     key={cell.id}
                     style={{
@@ -189,13 +198,13 @@ function VirtualTableBody({table, tbodyWrapperRef}: TableBodyProps) {
                     }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
+                  </div>
                 );
               })}
-            </tr>
+            </div>
           );
         })}
-      </tbody>
+      </div>
       <TBodyEmpty table={table} />
     </>
   );

@@ -37,29 +37,26 @@ export const TableBody = (props: TProps) => {
   }, [remSize, rowVirtualizer]);
 
   return (
-    <div
-      className={classes.tbody}
-      style={{
-        height: `${rowVirtualizer.getTotalSize()}px`,
-        position: 'relative',
-      }}
-    >
-      {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-        const row = rows[virtualRow.index] as Row<any>;
-        return (
-          <VirtualTr key={row.id} virtualRow={virtualRow} rowVirtualizer={rowVirtualizer}>
-            {row.getVisibleCells().map((cell) => (
-              <SortableContext key={cell.id} items={columnOrder} strategy={horizontalListSortingStrategy}>
-                {/* // simulate expensive render
-                // for (let i = 0; i < 10000; i++) {
-                //   Math.random();
-                // } */}
+    // 可见单元格共享相同列顺序，只需一个上下文，避免每个单元格重复创建SortableContext。
+    <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+      <div
+        className={classes.tbody}
+        style={{
+          height: `${rowVirtualizer.getTotalSize()}px`,
+          position: 'relative',
+        }}
+      >
+        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+          const row = rows[virtualRow.index] as Row<any>;
+          return (
+            <VirtualTr key={row.id} virtualRow={virtualRow} rowVirtualizer={rowVirtualizer}>
+              {row.getVisibleCells().map((cell) => (
                 <DragAlongCell key={cell.id} cell={cell} />
-              </SortableContext>
-            ))}
-          </VirtualTr>
-        );
-      })}
-    </div>
+              ))}
+            </VirtualTr>
+          );
+        })}
+      </div>
+    </SortableContext>
   );
 };

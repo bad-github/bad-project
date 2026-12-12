@@ -1,7 +1,7 @@
 import {useTranslation} from 'react-i18next';
 
 import {BadEmpty} from '@badnpm/ui';
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   type ExpandedState,
   type Row,
