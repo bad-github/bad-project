@@ -1,4 +1,7 @@
 {
+  "compilerOptions": {
+    "paths": { "@workspace/tiptap-editor/*": ["./src/*"] }
+  },
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },
