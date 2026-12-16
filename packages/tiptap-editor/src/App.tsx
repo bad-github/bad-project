@@ -1,9 +1,6 @@
-import { TiptapEditor } from '@workspace/tiptap-editor/components/tiptap-editor'
+import type { ComponentProps } from 'react'
+import { RouterProvider } from 'react-router/dom'
 
-export default function App() {
-  return (
-    <main>
-      <TiptapEditor contentFormat="html" showDemoContent initialToolbarConfig={{ uiVariant: 'badnpm' }} />
-    </main>
-  )
+export default function App({ router }: { router: ComponentProps<typeof RouterProvider>['router'] }) {
+  return <RouterProvider router={router} />
 }

@@ -1,4 +1,4 @@
-import { useContext, useId } from 'react'
+import { useContext, useEffect, useId, useState } from 'react'
 import {
   Button,
   Dialog,
@@ -13,10 +13,12 @@ import {
   RadioGroup,
   RadioGroupItem,
   Switch,
+  Kbd,
 } from '@badnpm/ui'
 import { Settings2 } from 'lucide-react'
 import { ToolbarConfigContext, type ToolbarBooleanOption } from '@workspace/tiptap-editor/provider/toolbar-config'
-import { editorUiVariantLabels } from './types'
+import { editorUiVariantLabels } from '../types'
+import './index.css'
 
 const options = [
   { key: 'showText', label: '显示按钮文字' },
@@ -27,19 +29,33 @@ const options = [
 export function ToolbarSettings() {
   const settings = useContext(ToolbarConfigContext)
   const id = useId()
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!settings) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey) return
+      if (!(event.metaKey || event.ctrlKey) || event.key !== ',') return
+      event.preventDefault()
+      setOpen((current) => !current)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [settings])
   if (!settings) return null
 
   const { config, setOption, setUiVariant } = settings
+  const shortcut = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘,' : 'Ctrl+,'
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
-        render={<Button variant="ghost" size="icon-sm" aria-label="工具栏设置" />}
+        render={<Button variant="ghost" size={config.showShortcut ? 'sm' : 'icon-sm'} aria-label="工具栏设置" title="工具栏设置" />}
         onMouseDown={(event) => event.preventDefault()}
       >
         <Settings2 aria-hidden="true" />
+        {config.showShortcut && <Kbd>{shortcut}</Kbd>}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="toolbar-settings__dialog">
         <DialogHeader>
           <DialogTitle>工具栏设置</DialogTitle>
         </DialogHeader>

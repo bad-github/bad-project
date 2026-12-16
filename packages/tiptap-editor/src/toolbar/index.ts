@@ -1,5 +1,5 @@
 export { EditorToolbar } from './editor-toolbar'
-export { ThemeControls } from './theme-controls'
 export { ToolbarSettings } from './toolbar-settings'
 export { ToolbarUiVariantToggle } from './toolbar-ui-variant-toggle'
+export { RouterSearch } from './router-search'
 export type { EditorUiVariant } from './types'

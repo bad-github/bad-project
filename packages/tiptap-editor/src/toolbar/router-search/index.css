@@ -1,0 +1,58 @@
+.router-search__dialog {
+  width: min(92vw, 45rem);
+  max-width: none;
+  max-height: 80dvh;
+  top: 15%;
+  gap: 0;
+}
+
+.router-search__results {
+  min-height: min(10rem, 25dvh);
+  max-height: min(18rem, 45dvh);
+}
+
+.router-search__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.router-search__footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.router-search__footer [data-slot="kbd"] {
+  height: 1.25rem;
+  min-width: 1.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 0.375rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.router-search__footer [data-slot="kbd"] svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .router-search__dialog {
+    width: min(90vw, 45rem);
+  }
+
+  .router-search__footer {
+    gap: 1.25rem;
+    padding-inline: 1.25rem;
+  }
+}

@@ -416,7 +416,7 @@ import { ToolbarHeadingButtons } from '@workspace/tiptap-editor/toolbar/toolbar-
 
 #### 配置工具栏显示
 
-工具栏右侧默认显示主题切换、UI 版本切换和设置按钮。可分别传入 `showThemeToggle={false}`、`showUiVariantToggle={false}` 或 `showToolbarSettings={false}` 隐藏。弹窗可即时切换工具栏 UI、按钮文字、快捷键和不可用控件的可见性。独立 UI 切换按钮与弹窗共用同一份配置。两版标题按钮按需加载，切换时沿用编辑器实例。链接配置 `autoOpenOnLinkActive` 随链接控件接入弹窗。
+工具栏右侧默认显示主题切换、UI 版本切换、设置和路由搜索按钮。可分别传入 `showThemeToggle={false}`、`showUiVariantToggle={false}` 、`showToolbarSettings={false}` 或 `showRouterSearch={false}` 隐藏。弹窗可即时切换工具栏 UI、按钮文字、快捷键和不可用控件的可见性。独立 UI 切换按钮与弹窗共用同一份配置。两版标题按钮按需加载，切换时沿用编辑器实例。链接配置 `autoOpenOnLinkActive` 随链接控件接入弹窗。
 
 每个 `TiptapEditor` 可通过 `initialToolbarConfig` 指定初始值。演示页通过 `initialToolbarConfig={{ uiVariant: 'badnpm' }}` 指定默认 UI。UI 版本后续通过内部 Context 管理。宿主已有 Badnpm `ThemeProvider` 时，可传入 `themeProvider={false}` 让主题按钮复用宿主的主题。
 
@@ -436,7 +436,7 @@ import { ToolbarHeadingButtons } from '@workspace/tiptap-editor/toolbar/toolbar-
 
 #### 内容读写与受控模式
 
-[`TiptapEditorContentProps`](../packages/tiptap-editor/src/components/tiptap-editor/content-props.ts) 已接入组件。通过 `value` 使用受控模式，通过 `defaultValue` 指定非受控初始内容。
+[`TiptapEditorContentProps`](../packages/tiptap-editor/src/components/tiptap-editor/types.ts) 已接入组件。通过 `value` 使用受控模式，通过 `defaultValue` 指定非受控初始内容。
 
 | contentFormat | value / defaultValue | onChange 的参数 |
 | --- | --- | --- |
@@ -479,3 +479,24 @@ const jsonProps: TiptapEditorContentProps = {
 CLI 会复制 React/SCSS 源码和注册表依赖，并安装 npm 包。组件页的 Usage 和 Requirements 列出需注册的扩展、可用属性及样式。项目别名是 `@workspace/tiptap-editor/`，导入生成文件时使用该别名。检查生成的代码是否仍带官方示例默认的 `@/`，并确认变量和动画样式由全局样式入口加载。付费组件先用 `view <名称>` 确认套餐，登录与私有 npm 配置按官方指南办理。[CLI 手册](https://tiptap.dev/docs/ui-components/getting-started/cli) · [Vite 接入](https://tiptap.dev/docs/ui-components/install/vite) · [Pro 注册表](https://tiptap.dev/docs/guides/pro-extensions)
 
 [全局样式](../packages/tiptap-editor/src/styles/global.css) 由 `main.tsx` 导入，集中加载 Badnpm 基础样式、Tiptap 变量和动画，并设置页面根样式。单一组件的目录可以用 `index.tsx` 和 `index.css` 管理组件和样式。包含多个实现文件的模块保留同名组件文件，由 `index.ts` 统一导出。CLI 生成的组件沿用其原有目录。
+
+## 本地页面路由
+
+Vite 的公共路径为 `/editor/`，通过 `createBrowserRouter` 创建路由，`RouterProvider` 挂载路由，basename 读取 `import.meta.env.BASE_URL`。通过地址栏或工具栏的路由搜索访问以下路径。
+
+| 路径 | 页面 |
+| --- | --- |
+| `/editor/` | 当前主编辑器 |
+| `/editor/playground` | 组件用法演示，当前为空页面 |
+
+路由对象集中声明在 `src/routes.ts`，页面组件放在 `src/pages` 下。生产部署需将这些路径回退到应用的 `index.html`，以支持直接访问和刷新。
+
+路由搜索使用 Badnpm 的 CommandDialog、Command 和 Kbd。按 ⌘K（macOS）或 Ctrl+K（Windows / Linux）切换搜索弹窗，支持页面名称、路径与关键词匹配，方向键选择，回车跳转，Esc 关闭。快捷键通过原生 keydown 事件绑定。页面名称和关键词直接声明在 `src/routes.ts` 的 `handle.search` 中，由 `getSearchRoutes()` 从路由树生成搜索列表。修改路由 path 后搜索地址自动同步；未配置搜索信息的路由、动态参数和通配符路由不显示。
+
+`showRouterSearch` 默认为 true，设为 false 时同时移除按钮和快捷键。独立使用编辑器时，需要外层提供 React Router 上下文才能显示路由搜索。
+
+路由搜索入口使用图标按钮。`showShortcut` 控制搜索图标右侧的组合键显示，按钮使用原生 title 提示。弹窗底部始终提供键盘操作提示，键盘绑定始终可用。搜索弹窗在 640px 以下使用 92vw，从 640px 起使用 90vw，最大宽度为 45rem。
+
+工具栏 UI 切换支持 ⌘⇧U / Ctrl+Shift+U，设置弹窗支持 ⌘, / Ctrl+,。按钮通过原生 title 提供提示，showShortcut 开启时在右侧显示 Kbd。隐藏相应按钮时同时移除它的快捷键。Linux 的 Ctrl+Shift+U 可能与系统 Unicode 输入冲突。
+
+工具栏设置弹窗同样在 640px 以下使用 92vw，从 640px 起使用 90vw，最大宽度为 40rem；内边距从 1rem 增加到 1.5rem。

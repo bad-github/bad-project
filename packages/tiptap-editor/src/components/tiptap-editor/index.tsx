@@ -1,79 +1,20 @@
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState, type AriaAttributes, type ComponentProps, type CSSProperties, type Ref } from 'react'
-import { ThemeProvider } from '@badnpm/ui'
-import type { Editor, JSONContent } from '@tiptap/core'
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { ThemeProvider, ThemeToggle } from '@badnpm/ui'
 import { Tiptap, useEditor } from '@tiptap/react'
 import { TextSelection } from '@tiptap/pm/state'
 import {
   EditorToolbar,
-  ThemeControls,
   ToolbarSettings,
   ToolbarUiVariantToggle,
+  RouterSearch,
 } from '@workspace/tiptap-editor/toolbar'
-import { createEditorConfig, type EditorFeatures } from '@workspace/tiptap-editor/lib/editor-config'
+import { createEditorConfig } from '@workspace/tiptap-editor/lib/editor-config'
 import { ToolbarConfigProvider } from '@workspace/tiptap-editor/provider/toolbar-config-provider'
-import type { ToolbarConfig } from '@workspace/tiptap-editor/provider/toolbar-config'
-import type { TiptapEditorContentProps } from './content-props'
+import type { TiptapEditorProps } from './types'
 import { notifyContentChange, parseContent, toEditorContent } from './content'
 import './index.css'
 
-export type { EditorContentFormat, EditorContentValueMap, TiptapEditorContentProps } from './content-props'
-
-export type TiptapEditorRef = {
-  /** 实际可编辑 DOM，供表单定位字段和滚动到错误位置。 */
-  readonly nativeElement: HTMLDivElement | null
-  /** 用于验证 ref 接口，固定返回当前包名。 */
-  getPackageName: () => string
-  /** 获取可用的 Tiptap 实例，未就绪、已销毁或内容校验失败时返回 null。 */
-  getEditor: () => Editor | null
-  /** 读取 HTML，不受 contentFormat 限制；实例不可用时返回 null。 */
-  getHTML: () => string | null
-  /** 读取 JSON，不受 contentFormat 限制；实例不可用时返回 null。 */
-  getJSON: () => JSONContent | null
-  /** 沿用 Tiptap 的内容输入和选项类型，实例不可用时返回 false。受控模式始终触发变更请求。 */
-  setContent: Editor['commands']['setContent']
-  /** 聚焦编辑区，可指定光标位置和滚动选项；实例不可用时返回 false。 */
-  focus: Editor['commands']['focus']
-}
-
-// 将内容接口的格式约束与编辑器的界面配置组合成完整 props。
-export type TiptapEditorProps = TiptapEditorContentProps & {
-  /** 获取编辑器操作接口，可读取实例和内容、替换文档或聚焦。 */
-  ref?: Ref<TiptapEditorRef>
-  /** 实际编辑区的 DOM id，接收表单自动注入的字段标识。 */
-  id?: string
-  /** 编辑区失焦时触发，参数为原生 FocusEvent，可用于表单失焦校验。 */
-  onBlur?: (event: FocusEvent) => void
-  /** 禁止用户输入和修改文档的工具栏操作，默认 false；仍可通过 value 或 ref 更新内容。 */
-  disabled?: boolean
-  /** 编辑区的无障碍名称，默认“富文本编辑器”。 */
-  'aria-label'?: string
-  /** 为编辑区提供标签的元素 id，优先于默认无障碍名称。 */
-  'aria-labelledby'?: string
-  /** 错误提示或说明元素的 id，可由表单自动注入。 */
-  'aria-describedby'?: string
-  /** 表单内容校验状态，可由表单自动注入。 */
-  'aria-invalid'?: AriaAttributes['aria-invalid']
-  /** 是否为必填内容的无障碍标识，校验规则由宿主表单管理。 */
-  'aria-required'?: AriaAttributes['aria-required']
-  /** 追加到编辑器根容器的样式类名。 */
-  className?: string
-  /** 根容器样式，嵌入表单时可设置 blockSize 调整默认全屏高度。 */
-  style?: CSSProperties
-  /** 初始化时读取的功能开关。已登记功能默认启用，传 false 可关闭对应功能。 */
-  features?: EditorFeatures
-  /** 仅在 value 和 defaultValue 均未传入时加载示例内容，默认 false。 */
-  showDemoContent?: boolean
-  /** 工具栏初始配置，可只传需要覆盖的项。包括 UI 版本、按钮文字、快捷键等。 */
-  initialToolbarConfig?: Partial<ToolbarConfig>
-  /** 是否显示浅色和深色主题切换按钮，默认 true。 */
-  showThemeToggle?: boolean
-  /** 是否显示独立的 Tiptap / Badnpm UI 切换按钮，默认 true。 */
-  showUiVariantToggle?: boolean
-  /** 是否显示打开工具栏设置弹窗的按钮，默认 true。 */
-  showToolbarSettings?: boolean
-  /** 主题切换按钮使用的 Badnpm 配置。默认跟随系统并存储在 bad-tiptap-editor:theme，传 false 时复用宿主的 ThemeProvider。 */
-  themeProvider?: false | Omit<ComponentProps<typeof ThemeProvider>, 'children'>
-}
+export type { EditorContentFormat, EditorContentValueMap, TiptapEditorContentProps, TiptapEditorProps, TiptapEditorRef } from './types'
 
 export function TiptapEditor(props: TiptapEditorProps) {
   const {
@@ -84,6 +25,7 @@ export function TiptapEditor(props: TiptapEditorProps) {
     showThemeToggle = true,
     showUiVariantToggle = true,
     showToolbarSettings = true,
+    showRouterSearch = true,
     themeProvider,
     disabled = false,
   } = props
@@ -247,17 +189,21 @@ export function TiptapEditor(props: TiptapEditorProps) {
   if (!editor) return null
 
   // themeProvider={false} 时从宿主读取主题；其他情况下为主题按钮创建 Provider。
-  const themeToggle = themeProvider === false ? <ThemeControls /> : (
+  const themeButton = (
+    <ThemeToggle variant="ghost" aria-label="切换主题" size="icon-sm" onMouseDown={(event) => event.preventDefault()} />
+  )
+  const themeToggle = themeProvider === false ? themeButton : (
     <ThemeProvider storageKey="bad-tiptap-editor:theme" {...themeProvider}>
-      <ThemeControls />
+      {themeButton}
     </ThemeProvider>
   )
-  // 三个按钮按各自的 show 属性渲染；全部隐藏时传 null，工具栏无需预留按钮容器。
-  const toolbarActions = showThemeToggle || showUiVariantToggle || showToolbarSettings ? (
+  // 各按钮按自己的 show 属性渲染；全部隐藏时传 null，工具栏无需预留按钮容器。
+  const toolbarActions = showThemeToggle || showUiVariantToggle || showToolbarSettings || showRouterSearch ? (
     <>
       {showThemeToggle && themeToggle}
       {showUiVariantToggle && <ToolbarUiVariantToggle />}
       {showToolbarSettings && <ToolbarSettings />}
+      {showRouterSearch && <RouterSearch />}
     </>
   ) : null
 

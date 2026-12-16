@@ -1,4 +1,5 @@
 import { ThemeProvider } from '@badnpm/ui'
+import { createMemoryRouter } from 'react-router'
 import { Tiptap, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { createRef, StrictMode, type ReactNode } from 'react'
@@ -9,6 +10,7 @@ import '@workspace/tiptap-editor/styles/global.css'
 import { TiptapEditor, type TiptapEditorRef } from '@workspace/tiptap-editor/components/tiptap-editor'
 import { HeadingButton, HeadingShortcutBadge } from '@workspace/tiptap-editor/custom-components/ui/heading-button'
 import App from '@workspace/tiptap-editor/App'
+import { getSearchRoutes, routes } from '@workspace/tiptap-editor/routes'
 
 const initialContent = '<p>正文</p><h1>一级标题</h1><h2>二级标题</h2><h3>三级标题</h3>'
 const levels = [1, 2, 3] as const
@@ -69,7 +71,7 @@ test.each([
 })
 
 test('the demo toolbar follows keyboard navigation and heading commands', async () => {
-  mount(<App />)
+  mount(<App router={createMemoryRouter(routes)} />)
 
   await page.getByRole('heading', { level: 1 }).click()
   await expectActiveHeading(1)
@@ -86,7 +88,7 @@ test('the demo toolbar follows keyboard navigation and heading commands', async 
 })
 
 test('toolbar settings update heading controls and stay set when the dialog reopens', async () => {
-  mount(<App />)
+  mount(<App router={createMemoryRouter(routes)} />)
 
   const headingButton = buttons[0]
   const settingsButton = page.getByRole('button', { name: '工具栏设置' })
@@ -122,9 +124,9 @@ test('toolbar settings update heading controls and stay set when the dialog reop
 })
 
 test('the toolbar toggle and settings share the UI variant without resetting the editor', async () => {
-  mount(<App />)
+  mount(<App router={createMemoryRouter(routes)} />)
 
-  const heading = page.getByRole('heading', { level: 2 })
+  const heading = page.getByRole('textbox', { name: '富文本编辑器' }).getByRole('heading', { level: 2 })
   const settingsButton = page.getByRole('button', { name: '工具栏设置' })
   const dialog = page.getByRole('dialog', { name: '工具栏设置' })
   const toggle = (label: string) => page.getByRole('button', { name: `切换工具栏 UI（当前 ${label}）` })
@@ -227,4 +229,142 @@ test('the editor ref exposes the package name, content commands, and live editor
   expect(ref.current?.getEditor()).toBe(editor)
   expect(ref.current?.focus('end')).toBe(true)
   await expect.element(textbox).toHaveFocus()
+})
+
+test('router search filters page names and navigates with the editor prefix', async () => {
+  const router = createMemoryRouter(routes, { basename: '/editor/', initialEntries: ['/editor/'] })
+  mount(<App router={router} />)
+  await page.getByRole('button', { name: '搜索路由', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: '搜索路由' })
+  const input = dialog.getByRole('combobox')
+  await input.fill('演示')
+  await expect.element(dialog.getByRole('option', { name: /组件演示/ })).toBeVisible()
+  await expect.element(dialog.getByRole('option', { name: /教学公式编辑器/ })).not.toBeInTheDocument()
+  await userEvent.keyboard('{Enter}')
+  await expect.poll(() => router.state.location.pathname).toBe('/editor/playground')
+  await expect.element(dialog).not.toBeInTheDocument()
+  router.dispose()
+})
+
+test('router search can be toggled from the editor and search input with a native shortcut', async () => {
+  mount(<App router={createMemoryRouter(routes)} />)
+  await page.getByRole('textbox', { name: '富文本编辑器' }).click()
+  await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
+  const dialog = page.getByRole('dialog', { name: '搜索路由' })
+  await expect.element(dialog).toBeVisible()
+  await dialog.getByRole('combobox').fill('没有这个页面')
+  await expect.element(dialog.getByText('没有匹配的页面')).toBeVisible()
+  await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
+  await expect.element(dialog).not.toBeInTheDocument()
+})
+
+test('showRouterSearch false hides the button and removes the shortcut', async () => {
+  const router = createMemoryRouter([{ path: '/', element: <TiptapEditor contentFormat="html" showRouterSearch={false} /> }])
+  mount(<App router={router} />)
+  await expect.element(page.getByRole('textbox')).toBeVisible()
+  await expect.element(page.getByRole('button', { name: '搜索路由', exact: true })).not.toBeInTheDocument()
+  await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
+  await expect.element(page.getByRole('dialog', { name: '搜索路由' })).not.toBeInTheDocument()
+  router.dispose()
+})
+
+test('router search uses an icon button and follows showShortcut for keyboard hints', async () => {
+  mount(<App router={createMemoryRouter(routes)} />)
+  const search = page.getByRole('button', { name: '搜索路由', exact: true })
+  await expect.element(search).toHaveTextContent('')
+  await expect.element(search).toHaveAttribute('title', '搜索路由')
+  await search.click()
+  const dialog = page.getByRole('dialog', { name: '搜索路由' })
+  await expect.element(dialog.getByText('上下切换')).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await page.getByRole('button', { name: '工具栏设置', exact: true }).click()
+  await page.getByRole('switch', { name: '显示快捷键' }).click()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(search.getByText(/⌘K|Ctrl\+K/)).toHaveAttribute('data-slot', 'kbd')
+  await search.click()
+  await expect.element(dialog.getByText('上下切换')).toBeVisible()
+  await expect.element(dialog.getByText('跳转页面')).toBeVisible()
+  await expect.element(dialog.getByText('ESC')).toHaveAttribute('data-slot', 'kbd')
+  expect(getComputedStyle(dialog.getByText('ESC').element()).height).toBe('20px')
+  const expectedWidth = Math.min(720, window.innerWidth * (window.innerWidth >= 640 ? 0.9 : 0.92))
+  await expect.poll(() => dialog.element().getBoundingClientRect().width).toBeCloseTo(expectedWidth, 0)
+})
+
+test('search entries follow route paths and metadata including nested and index routes', () => {
+  expect(getSearchRoutes([
+    {
+      path: '/renamed',
+      children: [
+        { index: true, handle: { search: { label: '首页' } } },
+        { path: 'nested', handle: { search: { label: '嵌套页面', keywords: ['test'] } } },
+        { children: [{ path: 'child', handle: { search: { label: '布局子页面' } } }] },
+      ],
+    },
+    { path: '/hidden' },
+    { path: '/items/:id', handle: { search: { label: '动态页' } } },
+    { path: '*', handle: { search: { label: '兜底页' } } },
+  ])).toEqual([
+    { path: '/renamed', label: '首页', keywords: [] },
+    { path: '/renamed/nested', label: '嵌套页面', keywords: ['test'] },
+    { path: '/renamed/child', label: '布局子页面', keywords: [] },
+  ])
+})
+
+test('UI and settings shortcuts work from the editor and show hints when configured', async () => {
+  mount(<App router={createMemoryRouter(routes)} />)
+  const toggle = (label: string) => page.getByRole('button', { name: `切换工具栏 UI（当前 ${label}）` })
+  const settings = page.getByRole('button', { name: '工具栏设置', exact: true })
+  await expect.element(toggle('Badnpm')).toHaveAttribute('title', '切换工具栏 UI 到 Tiptap')
+  await expect.element(settings).toHaveAttribute('title', '工具栏设置')
+  await page.getByRole('textbox', { name: '富文本编辑器' }).click()
+  await userEvent.keyboard('{ControlOrMeta>}{Shift>}u{/Shift}{/ControlOrMeta}')
+  await expect.element(toggle('Tiptap')).toBeVisible()
+  await expect.element(toggle('Tiptap')).toHaveAttribute('title', '切换工具栏 UI 到 Badnpm')
+  await userEvent.keyboard('{ControlOrMeta>},{/ControlOrMeta}')
+  const dialog = page.getByRole('dialog', { name: '工具栏设置' })
+  await expect.element(dialog).toBeVisible()
+  await expect.poll(() => dialog.element().getBoundingClientRect().width)
+    .toBeCloseTo(Math.min(640, window.innerWidth * (window.innerWidth >= 640 ? 0.9 : 0.92)), 0)
+  await dialog.getByRole('switch', { name: '显示快捷键' }).click()
+  await userEvent.keyboard('{ControlOrMeta>},{/ControlOrMeta}')
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(toggle('Tiptap').getByText(/⌘⇧U|Ctrl\+Shift\+U/)).toHaveAttribute('data-slot', 'kbd')
+  await expect.element(settings.getByText(/⌘,|Ctrl\+,/)).toHaveAttribute('data-slot', 'kbd')
+  await userEvent.keyboard('{ControlOrMeta>}{Shift>}u{/Shift}{/ControlOrMeta}')
+  await expect.element(toggle('Badnpm')).toBeVisible()
+})
+
+test('hidden UI and settings buttons do not register their shortcuts', async () => {
+  const ref = createRef<TiptapEditorRef>()
+  mount(<TiptapEditor ref={ref} contentFormat="html" showUiVariantToggle={false} showToolbarSettings={false} />)
+  await expect.element(page.getByRole('textbox')).toBeVisible()
+  await userEvent.keyboard('{ControlOrMeta>},{/ControlOrMeta}')
+  await expect.element(page.getByRole('dialog', { name: '工具栏设置' })).not.toBeInTheDocument()
+  const event = new KeyboardEvent('keydown', { key: 'u', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true })
+  window.dispatchEvent(event)
+  expect(event.defaultPrevented).toBe(false)
+})
+
+test('search and settings dialogs adapt at mobile, small-screen and desktop widths', async () => {
+  const originalSize = { width: window.innerWidth, height: window.innerHeight }
+  mount(<App router={createMemoryRouter(routes)} />)
+  try {
+    for (const width of [360, 640, 1024]) {
+      await page.viewport(width, 800)
+      for (const [name, maxWidth] of [['搜索路由', 720], ['工具栏设置', 640]] as const) {
+        await page.getByRole('button', { name, exact: true }).click()
+        const dialog = page.getByRole('dialog', { name })
+        const expectedWidth = Math.min(maxWidth, width * (width >= 640 ? 0.9 : 0.92))
+        await expect.poll(() => dialog.element().getBoundingClientRect().width).toBeCloseTo(expectedWidth, 0)
+        const rect = dialog.element().getBoundingClientRect()
+        expect(rect.left).toBeGreaterThan(0)
+        expect(rect.right).toBeLessThan(width)
+        expect(rect.bottom).toBeLessThanOrEqual(800)
+        expect(dialog.element().scrollWidth).toBeLessThanOrEqual(dialog.element().clientWidth)
+        await userEvent.keyboard('{Escape}')
+      }
+    }
+  } finally {
+    await page.viewport(originalSize.width, originalSize.height)
+  }
 })

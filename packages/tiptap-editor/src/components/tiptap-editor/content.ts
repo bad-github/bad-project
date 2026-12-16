@@ -1,6 +1,6 @@
 import { createDocument, type Content, type Editor, type JSONContent } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import type { EditorContentFormat, EditorContentValueMap, TiptapEditorContentProps } from './content-props'
+import type { EditorContentFormat, EditorContentValueMap, TiptapEditorContentProps } from './types'
 
 export function toEditorContent(
   value: EditorContentValueMap[EditorContentFormat] | null | undefined,
