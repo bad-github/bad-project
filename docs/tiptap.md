@@ -487,11 +487,13 @@ Vite 的公共路径为 `/editor/`，通过 `createBrowserRouter` 创建路由�
 | 路径 | 页面 |
 | --- | --- |
 | `/editor/` | 当前主编辑器 |
-| `/editor/playground` | 组件用法演示，当前为空页面 |
+| `/editor/playground` | HTML、JSON、Text 的受控与非受控用法演示 |
 
-路由对象集中声明在 `src/routes.ts`，页面组件放在 `src/pages` 下。生产部署需将这些路径回退到应用的 `index.html`，以支持直接访问和刷新。
+路由对象集中声明在 `src/router/routes.ts`，实例由 `src/router/index.ts` 创建，页面组件放在 `src/pages` 下。生产部署需将这些路径回退到应用的 `index.html`，以支持直接访问和刷新。
 
-路由搜索使用 Badnpm 的 CommandDialog、Command 和 Kbd。按 ⌘K（macOS）或 Ctrl+K（Windows / Linux）切换搜索弹窗，支持页面名称、路径与关键词匹配，方向键选择，回车跳转，Esc 关闭。快捷键通过原生 keydown 事件绑定。页面名称和关键词直接声明在 `src/routes.ts` 的 `handle.search` 中，由 `getSearchRoutes()` 从路由树生成搜索列表。修改路由 path 后搜索地址自动同步；未配置搜索信息的路由、动态参数和通配符路由不显示。
+演示页通过格式与模式按钮切换六种组合，提供外部回填、清空、聚焦、禁用和 ref 读取操作，并显示宿主 value、最近一次 onChange、ref 快照及接入代码。切换格式或模式时重新挂载编辑器；受控回填不会产生新的 onChange，非受控内容通过 ref 写入。页面入口、示例面板、内容预览和示例数据分别维护在 `src/pages/playground` 下，组件样式与组件同目录。
+
+路由搜索使用 Badnpm 的 CommandDialog、Command 和 Kbd。按 ⌘K（macOS）或 Ctrl+K（Windows / Linux）切换搜索弹窗，支持页面名称、路径与关键词匹配，方向键选择，回车跳转，Esc 关闭。快捷键通过原生 keydown 事件绑定。页面名称和关键词直接声明在 `src/router/routes.ts` 的 `handle.search` 中，由 `src/router/search.ts` 的 `getSearchRoutes(routes)` 从路由树生成搜索列表。修改路由 path 后搜索地址自动同步；未配置搜索信息的路由、动态参数和通配符路由不显示。
 
 `showRouterSearch` 默认为 true，设为 false 时同时移除按钮和快捷键。独立使用编辑器时，需要外层提供 React Router 上下文才能显示路由搜索。
 

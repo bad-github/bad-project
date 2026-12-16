@@ -2,15 +2,16 @@ import { ThemeProvider } from '@badnpm/ui'
 import { createMemoryRouter } from 'react-router'
 import { Tiptap, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { createRef, StrictMode, type ReactNode } from 'react'
+import { createRef, StrictMode, Suspense, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import '@workspace/tiptap-editor/styles/global.css'
 import { TiptapEditor, type TiptapEditorRef } from '@workspace/tiptap-editor/components/tiptap-editor'
 import { HeadingButton, HeadingShortcutBadge } from '@workspace/tiptap-editor/custom-components/ui/heading-button'
-import App from '@workspace/tiptap-editor/App'
-import { getSearchRoutes, routes } from '@workspace/tiptap-editor/routes'
+import { RouterProvider } from 'react-router/dom'
+import { routes } from '@workspace/tiptap-editor/router/routes'
+import { getSearchRoutes } from '@workspace/tiptap-editor/router/search'
 
 const initialContent = '<p>正文</p><h1>一级标题</h1><h2>二级标题</h2><h3>三级标题</h3>'
 const levels = [1, 2, 3] as const
@@ -29,6 +30,10 @@ function mount(content: ReactNode) {
   document.body.append(container)
   root = createRoot(container)
   root.render(<StrictMode>{content}</StrictMode>)
+}
+
+function mountRouter(router: ReturnType<typeof createMemoryRouter>) {
+  mount(<Suspense fallback={null}><RouterProvider router={router} /></Suspense>)
 }
 
 async function expectActiveHeading(activeLevel?: number) {
@@ -71,7 +76,7 @@ test.each([
 })
 
 test('the demo toolbar follows keyboard navigation and heading commands', async () => {
-  mount(<App router={createMemoryRouter(routes)} />)
+  mountRouter(createMemoryRouter(routes))
 
   await page.getByRole('heading', { level: 1 }).click()
   await expectActiveHeading(1)
@@ -88,7 +93,7 @@ test('the demo toolbar follows keyboard navigation and heading commands', async 
 })
 
 test('toolbar settings update heading controls and stay set when the dialog reopens', async () => {
-  mount(<App router={createMemoryRouter(routes)} />)
+  mountRouter(createMemoryRouter(routes))
 
   const headingButton = buttons[0]
   const settingsButton = page.getByRole('button', { name: '工具栏设置' })
@@ -124,7 +129,7 @@ test('toolbar settings update heading controls and stay set when the dialog reop
 })
 
 test('the toolbar toggle and settings share the UI variant without resetting the editor', async () => {
-  mount(<App router={createMemoryRouter(routes)} />)
+  mountRouter(createMemoryRouter(routes))
 
   const heading = page.getByRole('textbox', { name: '富文本编辑器' }).getByRole('heading', { level: 2 })
   const settingsButton = page.getByRole('button', { name: '工具栏设置' })
@@ -233,7 +238,7 @@ test('the editor ref exposes the package name, content commands, and live editor
 
 test('router search filters page names and navigates with the editor prefix', async () => {
   const router = createMemoryRouter(routes, { basename: '/editor/', initialEntries: ['/editor/'] })
-  mount(<App router={router} />)
+  mountRouter(router)
   await page.getByRole('button', { name: '搜索路由', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '搜索路由' })
   const input = dialog.getByRole('combobox')
@@ -247,7 +252,7 @@ test('router search filters page names and navigates with the editor prefix', as
 })
 
 test('router search can be toggled from the editor and search input with a native shortcut', async () => {
-  mount(<App router={createMemoryRouter(routes)} />)
+  mountRouter(createMemoryRouter(routes))
   await page.getByRole('textbox', { name: '富文本编辑器' }).click()
   await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
   const dialog = page.getByRole('dialog', { name: '搜索路由' })
@@ -260,7 +265,7 @@ test('router search can be toggled from the editor and search input with a nativ
 
 test('showRouterSearch false hides the button and removes the shortcut', async () => {
   const router = createMemoryRouter([{ path: '/', element: <TiptapEditor contentFormat="html" showRouterSearch={false} /> }])
-  mount(<App router={router} />)
+  mountRouter(router)
   await expect.element(page.getByRole('textbox')).toBeVisible()
   await expect.element(page.getByRole('button', { name: '搜索路由', exact: true })).not.toBeInTheDocument()
   await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
@@ -269,7 +274,7 @@ test('showRouterSearch false hides the button and removes the shortcut', async (
 })
 
 test('router search uses an icon button and follows showShortcut for keyboard hints', async () => {
-  mount(<App router={createMemoryRouter(routes)} />)
+  mountRouter(createMemoryRouter(routes))
   const search = page.getByRole('button', { name: '搜索路由', exact: true })
   await expect.element(search).toHaveTextContent('')
   await expect.element(search).toHaveAttribute('title', '搜索路由')
@@ -311,7 +316,7 @@ test('search entries follow route paths and metadata including nested and index 
 })
 
 test('UI and settings shortcuts work from the editor and show hints when configured', async () => {
-  mount(<App router={createMemoryRouter(routes)} />)
+  mountRouter(createMemoryRouter(routes))
   const toggle = (label: string) => page.getByRole('button', { name: `切换工具栏 UI（当前 ${label}）` })
   const settings = page.getByRole('button', { name: '工具栏设置', exact: true })
   await expect.element(toggle('Badnpm')).toHaveAttribute('title', '切换工具栏 UI 到 Tiptap')
@@ -347,7 +352,7 @@ test('hidden UI and settings buttons do not register their shortcuts', async () 
 
 test('search and settings dialogs adapt at mobile, small-screen and desktop widths', async () => {
   const originalSize = { width: window.innerWidth, height: window.innerHeight }
-  mount(<App router={createMemoryRouter(routes)} />)
+  mountRouter(createMemoryRouter(routes))
   try {
     for (const width of [360, 640, 1024]) {
       await page.viewport(width, 800)

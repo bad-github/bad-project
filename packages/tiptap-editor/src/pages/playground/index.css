@@ -1,0 +1,36 @@
+.playground {
+  box-sizing: border-box;
+  min-block-size: 100dvh;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.playground__header,
+.playground__selectors,
+.playground > .demo-panel {
+  max-inline-size: 80rem;
+  margin-inline: auto;
+}
+
+.playground__header h1 {
+  margin-block-end: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.playground__header p {
+  color: var(--muted-foreground);
+}
+
+.playground__selectors,
+.playground__selectors > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.playground__selectors {
+  gap: 1rem;
+  margin-block: 1.5rem;
+}

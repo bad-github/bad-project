@@ -13,7 +13,8 @@ import {
 } from '@badnpm/ui'
 import { ArrowDown, ArrowRight, ArrowUp, CornerDownLeft, Search } from 'lucide-react'
 import { useHref, useInRouterContext, useNavigate } from 'react-router'
-import { getSearchRoutes } from '@workspace/tiptap-editor/routes'
+import { routes } from '@workspace/tiptap-editor/router/routes'
+import { getSearchRoutes } from '@workspace/tiptap-editor/router/search'
 import { useToolbarConfig } from '@workspace/tiptap-editor/provider/toolbar-config'
 import './index.css'
 
@@ -54,7 +55,7 @@ function RouterSearchContent() {
           <CommandList className="router-search__results">
             <CommandEmpty>没有匹配的页面</CommandEmpty>
             <CommandGroup heading="页面">
-              {getSearchRoutes().map(({ path, label, keywords }) => {
+              {getSearchRoutes(routes).map(({ path, label, keywords }) => {
                 const href = path === '/' ? rootHref : `${rootHref.replace(/\/$/, '')}${path}`
                 return (
                   <CommandItem key={path} value={href} keywords={[label, ...keywords]} onSelect={() => {

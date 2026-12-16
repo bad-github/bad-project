@@ -1,0 +1,27 @@
+.content-preview {
+  min-inline-size: 0;
+}
+
+.content-preview h2 {
+  margin-block-end: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.content-preview p {
+  margin-block-end: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.content-preview pre {
+  max-block-size: 24rem;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

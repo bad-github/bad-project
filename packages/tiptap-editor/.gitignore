@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# Vitest browser failure screenshots and attachments
+.vitest/
 *.local
 
 # Editor directories and files
