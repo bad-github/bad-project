@@ -27,6 +27,7 @@ pmOnFail: error
 # 升级流程：修改下列条目 → pnpm install 更新锁文件 → 类型检查及各应用构建／回归。
 # 共享库 peerDependencies 表达对外兼容范围，不改成这里的精确版本。
 catalog:
+  '@badnpm/ui': '0.0.7'
   react: '19.3.1'
   react-dom: '19.3.1'
   '@types/react': '19.3.0'
@@ -66,7 +67,7 @@ allowBuilds:
 
 # minimumReleaseAgeExclude：从“版本发布后等待一段时间才安装”的策略中豁免指定包／版本。
 # minimumReleaseAge 的单位是分钟；本文件未显式设置其值，沿用 pnpm 的默认／外部配置。
-# 下方仅豁免自有 UI 包的 0.0.6，便于发布后立即接入；不豁免该包全部未来版本。
+# 下方仅豁免自有 UI 包的 0.0.7，便于发布后立即接入；不豁免该包全部未来版本。
 # 这不是版本锁定，也不是允许安装脚本；版本由声明和锁文件决定，脚本仍受 allowBuilds 控制。
 minimumReleaseAgeExclude:
-  - '@badnpm/ui@0.0.6'
+  - '@badnpm/ui@0.0.7'

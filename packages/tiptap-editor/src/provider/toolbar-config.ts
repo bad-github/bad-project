@@ -23,6 +23,7 @@ type ToolbarConfigContextValue = {
   config: ToolbarConfig
   setOption: (option: ToolbarBooleanOption, value: boolean) => void
   setUiVariant: (variant: EditorUiVariant) => void
+  resetConfig: () => void
 }
 
 export const ToolbarConfigContext = createContext<ToolbarConfigContextValue | null>(null)

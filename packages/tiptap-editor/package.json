@@ -12,7 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@badnpm/ui": "0.0.6",
+    "@badnpm/ui": "catalog:",
     "@floating-ui/react": "^0.27.20",
     "@tiptap/core": "3.35.2",
     "@tiptap/extension-heading": "3.35.2",

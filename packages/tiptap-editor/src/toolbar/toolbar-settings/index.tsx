@@ -4,6 +4,7 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
+  DialogFooter,
   DialogTitle,
   DialogTrigger,
   Field,
@@ -18,7 +19,6 @@ import {
 import { Settings2 } from 'lucide-react'
 import { ToolbarConfigContext, type ToolbarBooleanOption } from '@workspace/tiptap-editor/provider/toolbar-config'
 import { editorUiVariantLabels } from '../types'
-import './index.css'
 
 const options = [
   { key: 'showText', label: '显示按钮文字' },
@@ -43,7 +43,7 @@ export function ToolbarSettings() {
   }, [settings])
   if (!settings) return null
 
-  const { config, setOption, setUiVariant } = settings
+  const { config, setOption, setUiVariant, resetConfig } = settings
   const shortcut = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘,' : 'Ctrl+,'
 
   return (
@@ -55,7 +55,7 @@ export function ToolbarSettings() {
         <Settings2 aria-hidden="true" />
         {config.showShortcut && <Kbd>{shortcut}</Kbd>}
       </DialogTrigger>
-      <DialogContent className="toolbar-settings__dialog">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>工具栏设置</DialogTitle>
         </DialogHeader>
@@ -93,6 +93,9 @@ export function ToolbarSettings() {
             )
           })}
         </FieldGroup>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={resetConfig}>恢复默认配置</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

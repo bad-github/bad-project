@@ -90,6 +90,8 @@ export type TiptapEditorProps = TiptapEditorContentProps & {
   showDemoContent?: boolean
   /** 工具栏初始配置，可只传需要覆盖的项。包括 UI 版本、按钮文字、快捷键等。 */
   initialToolbarConfig?: Partial<ToolbarConfig>
+  /** 工具栏配置的 localStorage 键，默认 bad-tiptap-editor:toolbar；保存值优先于初始配置。不同键可隔离设置，挂载期间保持不变。 */
+  toolbarStorageKey?: string
   /** 是否显示浅色和深色主题切换按钮，默认 true。 */
   showThemeToggle?: boolean
   /** 是否显示独立的 Tiptap / Badnpm UI 切换按钮，默认 true。 */

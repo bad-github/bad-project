@@ -1,11 +1,12 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { ThemeProvider, ThemeToggle } from '@badnpm/ui'
+import { ThemeProvider } from '@badnpm/ui'
 import { Tiptap, useEditor } from '@tiptap/react'
 import { TextSelection } from '@tiptap/pm/state'
 import {
   EditorToolbar,
   ToolbarSettings,
   ToolbarUiVariantToggle,
+  ToolbarThemeToggle,
   RouterSearch,
 } from '@workspace/tiptap-editor/toolbar'
 import { createEditorConfig } from '@workspace/tiptap-editor/lib/editor-config'
@@ -22,6 +23,7 @@ export function TiptapEditor(props: TiptapEditorProps) {
     features,
     showDemoContent,
     initialToolbarConfig,
+    toolbarStorageKey,
     showThemeToggle = true,
     showUiVariantToggle = true,
     showToolbarSettings = true,
@@ -189,9 +191,7 @@ export function TiptapEditor(props: TiptapEditorProps) {
   if (!editor) return null
 
   // themeProvider={false} 时从宿主读取主题；其他情况下为主题按钮创建 Provider。
-  const themeButton = (
-    <ThemeToggle variant="ghost" aria-label="切换主题" size="icon-sm" onMouseDown={(event) => event.preventDefault()} />
-  )
+  const themeButton = <ToolbarThemeToggle />
   const themeToggle = themeProvider === false ? themeButton : (
     <ThemeProvider storageKey="bad-tiptap-editor:theme" {...themeProvider}>
       {themeButton}
@@ -211,7 +211,7 @@ export function TiptapEditor(props: TiptapEditorProps) {
     // Tiptap 提供当前实例，使编辑区和各按钮可以通过同一个 Context 获取编辑器。
     <Tiptap editor={editor}>
       {/* 工具栏显示配置在此实例内共享，设置弹窗与 UI 切换按钮读写同一份配置。 */}
-      <ToolbarConfigProvider initialConfig={initialToolbarConfig}>
+      <ToolbarConfigProvider initialConfig={initialToolbarConfig} storageKey={toolbarStorageKey}>
         <div className={['editor', props.className].filter(Boolean).join(' ')} style={props.style}>
           <EditorToolbar groups={config.toolbarGroups} actions={toolbarActions} disabled={disabled} />
           {/* 渲染实际的可编辑区域，由 Tiptap 管理其文档 DOM。 */}

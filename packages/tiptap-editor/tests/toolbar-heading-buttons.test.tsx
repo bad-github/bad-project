@@ -4,7 +4,7 @@ import { Tiptap, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { createRef, StrictMode, Suspense, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import '@workspace/tiptap-editor/styles/global.css'
 import { TiptapEditor, type TiptapEditorRef } from '@workspace/tiptap-editor/components/tiptap-editor'
@@ -12,6 +12,7 @@ import { HeadingButton, HeadingShortcutBadge } from '@workspace/tiptap-editor/cu
 import { RouterProvider } from 'react-router/dom'
 import { routes } from '@workspace/tiptap-editor/router/routes'
 import { getSearchRoutes } from '@workspace/tiptap-editor/router/search'
+import { defaultToolbarConfig } from '@workspace/tiptap-editor/provider/toolbar-config'
 
 const initialContent = '<p>正文</p><h1>一级标题</h1><h2>二级标题</h2><h3>三级标题</h3>'
 const levels = [1, 2, 3] as const
@@ -20,9 +21,16 @@ const buttons = levels.map((level) => page.getByRole('button', { name: `标题 $
 let root: Root | undefined
 let container: HTMLDivElement | undefined
 
+beforeEach(() => {
+  localStorage.removeItem('bad-tiptap-editor:toolbar')
+  localStorage.removeItem('test:toolbar')
+})
+
 afterEach(() => {
   root?.unmount()
   container?.remove()
+  localStorage.removeItem('bad-tiptap-editor:toolbar')
+  localStorage.removeItem('test:toolbar')
 })
 
 function mount(content: ReactNode) {
@@ -41,6 +49,53 @@ async function expectActiveHeading(activeLevel?: number) {
     await expect.element(button).toHaveAttribute('aria-pressed', String(levels[index] === activeLevel))
   }
 }
+
+test('toolbar preferences survive remounts and restoring defaults stays saved', async () => {
+  const editor = <TiptapEditor contentFormat="html" showRouterSearch={false}
+    initialToolbarConfig={{ uiVariant: 'badnpm' }} />
+  mount(editor)
+  const settings = page.getByRole('button', { name: '工具栏设置' })
+  const showShortcut = page.getByRole('switch', { name: '显示快捷键' })
+  await settings.click()
+  await showShortcut.click()
+  await expect.poll(() => JSON.parse(localStorage.getItem('bad-tiptap-editor:toolbar')!).showShortcut).toBe(true)
+
+  root!.unmount()
+  container!.remove()
+  mount(editor)
+  await settings.click()
+  await expect.element(showShortcut).toBeChecked()
+  await page.getByRole('button', { name: '恢复默认配置' }).click()
+  await expect.element(showShortcut).not.toBeChecked()
+  await expect.element(page.getByRole('radio', { name: 'Tiptap', exact: true })).toBeChecked()
+  await expect.poll(() => JSON.parse(localStorage.getItem('bad-tiptap-editor:toolbar')!)).toEqual(defaultToolbarConfig)
+
+  root!.unmount()
+  container!.remove()
+  mount(editor)
+  await settings.click()
+  await expect.element(showShortcut).not.toBeChecked()
+  await expect.element(page.getByRole('radio', { name: 'Tiptap', exact: true })).toBeChecked()
+})
+
+test.each([
+  ['invalid JSON', '{broken', false],
+  ['invalid fields', JSON.stringify({ uiVariant: 'unknown', showShortcut: 'true', showText: true }), false],
+  ['valid preferences', JSON.stringify({ uiVariant: 'tiptap', showShortcut: true }), true],
+] as const)('toolbar storage handles %s and respects an isolated key', async (_, saved, expectedShortcut) => {
+  localStorage.setItem('test:toolbar', saved)
+  const otherConfig = JSON.stringify({ showText: false, showShortcut: !expectedShortcut })
+  localStorage.setItem('bad-tiptap-editor:toolbar', otherConfig)
+  mount(<TiptapEditor contentFormat="html" showRouterSearch={false} toolbarStorageKey="test:toolbar"
+    initialToolbarConfig={{ uiVariant: 'badnpm', showText: true }} />)
+  await page.getByRole('button', { name: '工具栏设置' }).click()
+  const showShortcut = page.getByRole('switch', { name: '显示快捷键' })
+  if (expectedShortcut) await expect.element(showShortcut).toBeChecked()
+  else await expect.element(showShortcut).not.toBeChecked()
+  await expect.element(page.getByRole('switch', { name: '显示按钮文字' })).toBeChecked()
+  await expect.element(page.getByRole('radio', { name: expectedShortcut ? 'Tiptap' : 'Badnpm', exact: true })).toBeChecked()
+  expect(localStorage.getItem('bad-tiptap-editor:toolbar')).toBe(otherConfig)
+})
 
 test.each([
   { uiVariant: 'badnpm', theme: 'light' },
@@ -329,7 +384,7 @@ test('UI and settings shortcuts work from the editor and show hints when configu
   const dialog = page.getByRole('dialog', { name: '工具栏设置' })
   await expect.element(dialog).toBeVisible()
   await expect.poll(() => dialog.element().getBoundingClientRect().width)
-    .toBeCloseTo(Math.min(640, window.innerWidth * (window.innerWidth >= 640 ? 0.9 : 0.92)), 0)
+    .toBeCloseTo(Math.min(window.innerWidth - 32, window.innerWidth >= 640 ? 384 : window.innerWidth), 0)
   await dialog.getByRole('switch', { name: '显示快捷键' }).click()
   await userEvent.keyboard('{ControlOrMeta>},{/ControlOrMeta}')
   await expect.element(dialog).not.toBeInTheDocument()
@@ -359,7 +414,9 @@ test('search and settings dialogs adapt at mobile, small-screen and desktop widt
       for (const [name, maxWidth] of [['搜索路由', 720], ['工具栏设置', 640]] as const) {
         await page.getByRole('button', { name, exact: true }).click()
         const dialog = page.getByRole('dialog', { name })
-        const expectedWidth = Math.min(maxWidth, width * (width >= 640 ? 0.9 : 0.92))
+        const expectedWidth = name === '工具栏设置'
+          ? Math.min(width - 32, width >= 640 ? 384 : width)
+          : Math.min(maxWidth, width * (width >= 640 ? 0.9 : 0.92))
         await expect.poll(() => dialog.element().getBoundingClientRect().width).toBeCloseTo(expectedWidth, 0)
         const rect = dialog.element().getBoundingClientRect()
         expect(rect.left).toBeGreaterThan(0)

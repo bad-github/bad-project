@@ -162,6 +162,12 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@badnpm/ui':
+      specifier: 0.0.7
+      version: 0.0.7
+
 overrides:
   react: 19.3.1
   react-dom: 19.3.1
@@ -266,8 +272,8 @@ importers:
   apps/frontend/next-app:
     dependencies:
       '@badnpm/ui':
-        specifier: 0.0.6
-        version: 0.0.6(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+        specifier: 'catalog:'
+        version: 0.0.7(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       '@workspace/utils':
         specifier: workspace:*
         version: link:../../../packages/utils
@@ -333,8 +339,8 @@ importers:
         specifier: ^4.1.6
         version: 4.3.4(graphql-ws@6.4.1(crossws@0.4.17(srvx@1.0.10))(graphql@16.14.2)(ws@8.22.0))(graphql@16.14.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
       '@badnpm/ui':
-        specifier: 0.0.6
-        version: 0.0.6(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+        specifier: 'catalog:'
+        version: 0.0.7(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       '@codemirror/lang-cpp':
         specifier: ^6.0.3
         version: 6.0.3
@@ -914,8 +920,8 @@ importers:
   packages/tiptap-editor:
     dependencies:
       '@badnpm/ui':
-        specifier: 0.0.6
-        version: 0.0.6(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+        specifier: 'catalog:'
+        version: 0.0.7(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       '@floating-ui/react':
         specifier: ^0.27.20
         version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1850,8 +1856,8 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@badnpm/ui@0.0.6':
-    resolution: {integrity: sha512-jMx/oHo1tc2pqgSRKngi29gjZPpVA25bmljZfB1iNY3rw5XWjMhSnyKUOmhhjGNaoG96w81rass5/BP/GQqh/Q==}
+  '@badnpm/ui@0.0.7':
+    resolution: {integrity: sha512-TXP9O9WLPFF+GmTuxEOlHWRNKAc6vtGcRnx2IoJ4GAgtyzdZKczaXdW9aWqgbL2oIzffrG6jXeKadFFq4Y0Hjw==}
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
@@ -11223,7 +11229,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@badnpm/ui@0.0.6(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)':
+  '@badnpm/ui@0.0.7(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@shadcn/react': 0.3.1(@types/react@19.3.0)(react@19.3.1)
