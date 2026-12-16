@@ -1,6 +1,6 @@
 import {AlignJustifyIcon, RotateCwIcon} from 'lucide-react';
 
-import {Button, cn} from '@badnpm/ui';
+import {Button, cn, useSidebar} from '@badnpm/ui';
 import useRefreshRouterStore from '@/store/refresh-router-store';
 import nprogress from '@/utils/nprogress';
 import ThemeSwitch from '../theme-switch';
@@ -18,6 +18,7 @@ type TProps = {
 
 export default function MainHeader(props: TProps) {
   const {toggleSidebar, className} = props;
+  const {isMobile, openMobile, toggleSidebar: toggleMobileSidebar} = useSidebar();
   const reloadRouter = () => {
     useRefreshRouterStore.getState().triggerRefresh();
     nprogress.once();
@@ -31,7 +32,14 @@ export default function MainHeader(props: TProps) {
       )}
     >
       <div className="flex shrink-0 items-center">
-        <Button size="icon" variant="ghost" className="size-7 rounded-md" onClick={toggleSidebar}>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="size-7 rounded-md"
+          aria-label={isMobile ? (openMobile ? '关闭菜单' : '打开菜单') : '切换侧边栏'}
+          aria-expanded={isMobile ? openMobile : undefined}
+          onClick={isMobile ? toggleMobileSidebar : toggleSidebar}
+        >
           <AlignJustifyIcon />
         </Button>
         <Button size="icon" variant="ghost" className="size-7 rounded-md" onClick={reloadRouter}>

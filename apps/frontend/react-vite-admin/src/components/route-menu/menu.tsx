@@ -38,7 +38,7 @@ import GlobalSearch from '../main-header/global-search';
 
 export default function Menu() {
   const {t} = useTranslation();
-  const {state, isMobile} = useSidebar();
+  const {state, isMobile, setOpenMobile} = useSidebar();
   const {pathname} = useLocation();
   const {tabs, activeRoute, addTab, openKeys, allRoutes, setActiveRoute, setOpenKeys, setAllRoutes} = useTabStore(
     useShallow((state) => ({
@@ -106,8 +106,9 @@ export default function Menu() {
       const tab = {...route, parents: findOpenRoutes(route.fullPath, allRoutes)};
       addTab(tab);
       setActiveRoute(tab);
+      if (isMobile) setOpenMobile(false);
     },
-    [allRoutes, addTab, setActiveRoute]
+    [allRoutes, addTab, setActiveRoute, isMobile, setOpenMobile]
   );
 
   const handleExpandAll = () => {
@@ -142,7 +143,7 @@ export default function Menu() {
           {v.children?.length ? (
             <>
               <SidebarMenuItem>
-                {state === 'collapsed' ? (
+                {state === 'collapsed' && !isMobile ? (
                   <Dropdown menu={v} handleClickLink={handleClickLink} />
                 ) : (
                   // 有子菜单的导航是没有路由跳转的
@@ -185,8 +186,8 @@ export default function Menu() {
     return (
       <div className="hidden w-64 space-y-4 overflow-hidden border-r px-4 py-8 md:block">
         <div className="flex items-center gap-4">
-          <Skeleton className="h-12 w-12 rounded-full shrink-0" />
-          <Skeleton className="h-4 flex-1 h-8" />
+          <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
+          <Skeleton className="h-4 h-8 flex-1" />
         </div>
         {Array.from({length: 8}).map((_, i) => (
           <Skeleton key={i} className="h-16 shrink-0" />
@@ -201,7 +202,7 @@ export default function Menu() {
           <SidebarMenuItem className="flex items-center p-2">
             <SidebarMenuButton
               className="p-0 hover:bg-transparent focus:bg-transparent active:bg-transparent"
-              render={<Link to="/" aria-label="Back to home" />}
+              render={<Link to="/" aria-label="Back to home" onClick={() => setOpenMobile(false)} />}
             >
               <IconKitty
                 className={cn('size-7! rounded-full transition-all', state === 'collapsed' && '-translate-x-1')}

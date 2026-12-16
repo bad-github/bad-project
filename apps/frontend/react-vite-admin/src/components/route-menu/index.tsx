@@ -9,6 +9,7 @@ import useFullScreenStore from '@/store/full-screen-store';
 import useTabStore from '@/store/tab-store';
 import MainHeader from '../main-header';
 import Menu from './menu';
+import GlobalSearchProvider from '@/provider/global-search-provider';
 import NavTab from '../nav-tab';
 
 export default function RouteMenu() {
@@ -29,34 +30,36 @@ export default function RouteMenu() {
 
   return (
     <SidebarProvider style={sidebarStyle} defaultOpen={defaultOpen} className="h-full overflow-hidden">
-      <Menu />
-      <div className="flex min-w-0 flex-1 flex-col">
-        {activeRoute ? (
-          <>
-            <MainHeader toggleSidebar={() => setCollapsed(!collapsed)} className={headerCls} />
-            <NavTab fullScreenRef={fullScreenRef} />
-            <div
-              ref={fullScreenRef}
-              className="full-child min-h-0 flex-1 overflow-auto"
-              key={location.key + refreshKey}
-            >
-              {/* 提供路由组件的刷新功能 */}
-              <Suspense fallback={<Loading text="RouteMenu Loading..." />}>
-                <Outlet />
-              </Suspense>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="flex flex-1 items-center justify-center">
-              <Loading
-                type="page"
-                text={<div className="text-primary animate-pulse text-xl font-bold">React Vite Admin</div>}
-              />
-            </div>
-          </>
-        )}
-      </div>
+      <GlobalSearchProvider>
+        <Menu />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {activeRoute ? (
+            <>
+              <MainHeader toggleSidebar={() => setCollapsed(!collapsed)} className={headerCls} />
+              <NavTab fullScreenRef={fullScreenRef} />
+              <div
+                ref={fullScreenRef}
+                className="full-child min-h-0 flex-1 overflow-auto"
+                key={location.key + refreshKey}
+              >
+                {/* 提供路由组件的刷新功能 */}
+                <Suspense fallback={<Loading text="RouteMenu Loading..." />}>
+                  <Outlet />
+                </Suspense>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-1 items-center justify-center">
+                <Loading
+                  type="page"
+                  text={<div className="text-primary animate-pulse text-xl font-bold">React Vite Admin</div>}
+                />
+              </div>
+            </>
+          )}
+        </div>
+      </GlobalSearchProvider>
     </SidebarProvider>
   );
 }
