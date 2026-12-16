@@ -1,0 +1,43 @@
+.editor {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  block-size: 100vh;
+  block-size: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.editor__content {
+  grid-row: 2;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.editor__content .tiptap {
+  box-sizing: border-box;
+  min-block-size: 100%;
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+/* The UI library resets native document styles. Restore them inside the editor. */
+.editor__content .tiptap :where(h1, h2, h3, h4, h5, h6) {
+  font-size: revert;
+  font-weight: revert;
+}
+
+.editor__content .tiptap :where(h1, h2, h3, h4, h5, h6, p, blockquote, pre, ul, ol) {
+  margin: revert;
+}
+
+.editor__content .tiptap :where(ul, ol) {
+  list-style: revert;
+  padding: revert;
+}
+
+.editor__content .tiptap a {
+  color: revert;
+  text-decoration: revert;
+}
+

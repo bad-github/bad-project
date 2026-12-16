@@ -1,0 +1,5 @@
+export const ToolbarHeadingButtonsContent = `
+<h1>一级标题</h1>
+<h2>二级标题</h2>
+<h3>三级标题</h3>
+`

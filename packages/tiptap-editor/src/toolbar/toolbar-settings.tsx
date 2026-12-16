@@ -1,0 +1,84 @@
+import { useContext, useId } from 'react'
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+  RadioGroup,
+  RadioGroupItem,
+  Switch,
+} from '@badnpm/ui'
+import { Settings2 } from 'lucide-react'
+import { ToolbarConfigContext, type ToolbarBooleanOption } from '@workspace/tiptap-editor/provider/toolbar-config'
+import { editorUiVariantLabels } from './types'
+
+const options = [
+  { key: 'showText', label: '显示按钮文字' },
+  { key: 'showShortcut', label: '显示快捷键' },
+  { key: 'hideWhenUnavailable', label: '隐藏不可用的控件' },
+] as const satisfies ReadonlyArray<{ key: ToolbarBooleanOption; label: string }>
+
+export function ToolbarSettings() {
+  const settings = useContext(ToolbarConfigContext)
+  const id = useId()
+  if (!settings) return null
+
+  const { config, setOption, setUiVariant } = settings
+
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={<Button variant="ghost" size="icon-sm" aria-label="工具栏设置" />}
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        <Settings2 aria-hidden="true" />
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>工具栏设置</DialogTitle>
+        </DialogHeader>
+        <FieldGroup>
+          <Field orientation="horizontal">
+            <FieldTitle id={`${id}-ui-variant`}>工具栏 UI</FieldTitle>
+            <RadioGroup
+              className="flex w-auto shrink-0 items-center gap-4"
+              aria-labelledby={`${id}-ui-variant`}
+              value={config.uiVariant}
+              disabled={!setUiVariant}
+              onValueChange={(value) => {
+                if (value === 'tiptap' || value === 'badnpm') setUiVariant?.(value)
+              }}
+            >
+              {Object.entries(editorUiVariantLabels).map(([value, label]) => (
+                <Field key={value} orientation="horizontal" className="w-auto shrink-0">
+                  <RadioGroupItem id={`${id}-${value}`} aria-labelledby={`${id}-${value}-label`} value={value} />
+                  <FieldLabel id={`${id}-${value}-label`} htmlFor={`${id}-${value}`}>{label}</FieldLabel>
+                </Field>
+              ))}
+            </RadioGroup>
+          </Field>
+          {options.map(({ key, label }) => {
+            const switchId = `${id}-${key}`
+            return (
+              <Field key={key} orientation="horizontal">
+                <FieldLabel id={`${switchId}-label`} htmlFor={switchId}>{label}</FieldLabel>
+                <Switch
+                  id={switchId}
+                  aria-labelledby={`${switchId}-label`}
+                  checked={config[key]}
+                  onCheckedChange={(checked) => setOption(key, checked)}
+                />
+              </Field>
+            )
+          })}
+        </FieldGroup>
+      </DialogContent>
+    </Dialog>
+  )
+}
