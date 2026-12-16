@@ -1,4 +1,6 @@
 import { ThemeProvider } from '@badnpm/ui'
+import { Tiptap, useEditor } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
 import { createRef, StrictMode, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, expect, test } from 'vitest'
@@ -40,7 +42,7 @@ test.each([
 ] as const)('$uiVariant highlights the heading under the caret in $theme mode', async ({ uiVariant, theme }) => {
   mount(
     <ThemeProvider defaultTheme={theme}>
-      <TiptapEditor initialContent={initialContent} uiVariant={uiVariant} themeProvider={false} />
+      <TiptapEditor contentFormat="html" defaultValue={initialContent} initialToolbarConfig={{ uiVariant }} themeProvider={false} />
     </ThemeProvider>,
   )
 
@@ -156,10 +158,11 @@ test('the toolbar toggle and settings share the UI variant without resetting the
 
 test('the Badnpm heading button forwards native props and accepts a separate tooltip shortcut', async () => {
   const ref = createRef<HTMLButtonElement>()
-  mount(
-    <TiptapEditor
-      initialContent={initialContent}
-      toolbarExtras={(
+  function Fixture() {
+    const editor = useEditor({ extensions: [StarterKit], content: initialContent, immediatelyRender: false })
+    if (!editor) return null
+    return (
+      <Tiptap editor={editor}>
         <HeadingButton
           ref={ref}
           level={2}
@@ -170,9 +173,11 @@ test('the Badnpm heading button forwards native props and accepts a separate too
         >
           <HeadingShortcutBadge level={2} />
         </HeadingButton>
-      )}
-    />,
-  )
+        <Tiptap.Content />
+      </Tiptap>
+    )
+  }
+  mount(<Fixture />)
 
   const button = page.getByRole('button', { name: '自定义标题按钮' })
   await expect.element(button).toHaveAttribute('tabindex', '0')
@@ -191,7 +196,7 @@ test.each([
   { name: '切换工具栏 UI（当前 Tiptap）', props: { showUiVariantToggle: false } },
   { name: '工具栏设置', props: { showToolbarSettings: false } },
 ])('each built-in toolbar button can be hidden independently ($name)', async ({ name, props }) => {
-  mount(<TiptapEditor {...props} />)
+  mount(<TiptapEditor contentFormat="html" {...props} />)
 
   for (const buttonName of ['切换主题', '切换工具栏 UI（当前 Tiptap）', '工具栏设置']) {
     const button = page.getByRole('button', { name: buttonName, exact: true })
@@ -205,7 +210,7 @@ test.each([
 
 test('the editor ref exposes the package name, content commands, and live editor instance', async () => {
   const ref = createRef<TiptapEditorRef>()
-  mount(<TiptapEditor ref={ref} initialContent="<p>原文</p>" />)
+  mount(<TiptapEditor contentFormat="html" ref={ref} defaultValue="<p>原文</p>" />)
 
   const textbox = page.getByRole('textbox', { name: '富文本编辑器' })
   await expect.element(textbox).toHaveTextContent('原文')

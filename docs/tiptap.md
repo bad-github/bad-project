@@ -292,7 +292,7 @@ Tiptap 3 是构建富文本编辑器的工具包。ProseMirror 提供文档模�
 
 ### 示例：用官方组件组成五组主工具栏
 
-下面的 JSX 展示如何用官方 `Toolbar` 组织前五个主栏分组。控件需要放在同一个编辑器 Context 内，并注册相应扩展。当前项目由 `editorFeatures` 自动组织内置工具栏，宿主可通过 `toolbarExtras` 追加自己的控件。[Toolbar](https://tiptap.dev/docs/ui-components/primitives/toolbar) · [StarterKit](https://tiptap.dev/docs/editor/extensions/functionality/starterkit) · [React Context](https://tiptap.dev/docs/guides/react-composable-api)
+下面的 JSX 展示如何用官方 `Toolbar` 组织前五个主栏分组。控件需要放在同一个编辑器 Context 内，并注册相应扩展。当前项目由 `editorFeatures` 自动组织内置工具栏。[Toolbar](https://tiptap.dev/docs/ui-components/primitives/toolbar) · [StarterKit](https://tiptap.dev/docs/editor/extensions/functionality/starterkit) · [React Context](https://tiptap.dev/docs/guides/react-composable-api)
 
 ```tsx
 import {
@@ -379,7 +379,7 @@ export function EditorToolbar() {
 
 ### 在本项目中逐组接入
 
-`packages/tiptap-editor` 已安装 `@tiptap/react`、`@tiptap/pm` 和 `@tiptap/starter-kit`。`toolbarExtras` 在内置分组之后渲染，与编辑区共享同一个编辑器实例。第一步先接「样式与结构」组的标题按钮，分别提供 H1、H2、H3；下一步再接 `HeadingDropdownMenu`。插入图片或表格时，连同对应的上下文操作一起接入。每组按上面的分类核对主入口、展开菜单、上下文控件和配套节点。[项目编辑器组件](../packages/tiptap-editor/src/components/tiptap-editor/index.tsx) · [样式与结构组](../packages/tiptap-editor/src/toolbar/style-and-structure-group/index.tsx)
+`packages/tiptap-editor` 已安装 `@tiptap/react`、`@tiptap/pm` 和 `@tiptap/starter-kit`。工具栏与编辑区共享同一个编辑器实例。第一步先接「样式与结构」组的标题按钮，分别提供 H1、H2、H3；下一步再接 `HeadingDropdownMenu`。插入图片或表格时，连同对应的上下文操作一起接入。每组按上面的分类核对主入口、展开菜单、上下文控件和配套节点。[项目编辑器组件](../packages/tiptap-editor/src/components/tiptap-editor/index.tsx) · [样式与结构组](../packages/tiptap-editor/src/toolbar/style-and-structure-group/index.tsx)
 
 ```bash
 cd packages/tiptap-editor
@@ -395,12 +395,12 @@ pnpm dlx @tiptap/cli@latest add heading-button
 所有登记的功能默认启用。传 `features={{ headingButton: false }}` 关闭标题按钮，同时移除没有其他控件的分组和该功能的演示内容。StarterKit 的 Heading 由需要它的功能声明注册。后续标题按钮和标题下拉可以各有开关，并共用一份 Heading 扩展。
 
 ```tsx
-<TiptapEditor features={{ headingButton: false }} />
+<TiptapEditor contentFormat="html" features={{ headingButton: false }} />
 ```
 
 `features` 在编辑器实例初始化时读取。切换文档或功能配置时，可用新的 React `key` 创建实例。若初始文档包含当前配置不支持的节点，例如关闭标题功能后传入标题，编辑器会提示重新启用所需功能。HTML 的格式检查范围遵循 Tiptap 的 schema 校验规则。[Tiptap 内容校验](https://tiptap.dev/docs/guides/invalid-schema)
 
-每个工具栏组件在 `toolbar` 下有独立模块，统一导出 UI、扩展和示例 HTML。在 [`editor-config.ts`](../packages/tiptap-editor/src/lib/editor-config.ts) 的 `editorFeatures` 中登记这三个导出和所属分组。编辑器按同一份启用列表组装工具栏、去重扩展和拼接示例。演示页传 `showDemoContent` 加载启用项的示例 HTML，业务传入的 `initialContent` 优先。[标题按钮模块](../packages/tiptap-editor/src/toolbar/toolbar-heading-buttons/index.ts)
+每个工具栏组件在 `toolbar` 下有独立模块，统一导出 UI、扩展和示例 HTML。在 [`editor-config.ts`](../packages/tiptap-editor/src/lib/editor-config.ts) 的 `editorFeatures` 中登记这三个导出和所属分组。编辑器按同一份启用列表组装工具栏、去重扩展和拼接示例。演示页传 `showDemoContent` 加载启用项的示例 HTML，业务传入的 `value` 或 `defaultValue` 优先。[标题按钮模块](../packages/tiptap-editor/src/toolbar/toolbar-heading-buttons/index.ts)
 
 #### 选择工具栏 UI
 
@@ -418,11 +418,63 @@ import { ToolbarHeadingButtons } from '@workspace/tiptap-editor/toolbar/toolbar-
 
 工具栏右侧默认显示主题切换、UI 版本切换和设置按钮。可分别传入 `showThemeToggle={false}`、`showUiVariantToggle={false}` 或 `showToolbarSettings={false}` 隐藏。弹窗可即时切换工具栏 UI、按钮文字、快捷键和不可用控件的可见性。独立 UI 切换按钮与弹窗共用同一份配置。两版标题按钮按需加载，切换时沿用编辑器实例。链接配置 `autoOpenOnLinkActive` 随链接控件接入弹窗。
 
-每个 `TiptapEditor` 可通过 `initialToolbarConfig` 指定初始值。演示页通过 `initialToolbarConfig={{ uiVariant: 'badnpm' }}` 指定默认 UI。宿主也可以传入 `uiVariant` 和 `onUiVariantChange`，自行控制 UI 版本。宿主已有 Badnpm `ThemeProvider` 时，可传入 `themeProvider={false}` 让主题按钮复用宿主的主题。
+每个 `TiptapEditor` 可通过 `initialToolbarConfig` 指定初始值。演示页通过 `initialToolbarConfig={{ uiVariant: 'badnpm' }}` 指定默认 UI。UI 版本后续通过内部 Context 管理。宿主已有 Badnpm `ThemeProvider` 时，可传入 `themeProvider={false}` 让主题按钮复用宿主的主题。
 
 #### 从外部读取和修改编辑器
 
-给 `TiptapEditor` 传入 `useRef<TiptapEditorRef>(null)`。通过 `ref.current` 调用 `getEditor()`、`getHTML()`、`getJSON()`、`setContent(content, options)` 或 `focus()`。实例不可用时，读取方法返回 `null`，写入和聚焦方法返回 `false`。`getPackageName()` 固定返回 `@badnpm/tiptap-editor`，可用于验证 ref 是否已连接。
+给 `TiptapEditor` 传入 `useRef<TiptapEditorRef>(null)`。通过 `ref.current` 调用 `getEditor()`、`getHTML()`、`getJSON()`、`setContent(content, options)` 或 `focus()`。实例不可用时，读取方法返回 `null`，写入和聚焦方法返回 `false`。`getPackageName()` 固定返回 `@badnpm/tiptap-editor`，可用于验证 ref 是否已连接。卸载时 React 会清空 ref；此前保留的接口也会停止访问编辑器，内容读取返回 null、写入和聚焦返回 false。
+
+#### 接入表单
+
+表单通过 `value` 和 `onChange` 管理内容，使用 `onBlur(event)` 执行失焦校验。回调接收编辑区的原生 FocusEvent。空文档输出 null，必填规则由宿主表单定义。
+
+`id`、`aria-label`、`aria-labelledby`、`aria-describedby`、`aria-invalid` 和 `aria-required` 都传给实际可编辑元素。ref 的 `nativeElement` 返回该 DOM，`focus()` 可聚焦字段。字段定位可使用 id 或 nativeElement。Ant Design 的自定义控件要求包括 value、onChange 和 ref 或 id，这次已提供这些接口，集成测试留待后续。[Ant Design 自定义控件约定](https://ant.design/components/form/#components-form-demo-customized-form-controls)
+
+`disabled` 默认为 false，设为 true 时禁止用户输入、聚焦和使用文档编辑按钮。程序仍可通过 value 或 ref 回填内容；禁用切换本身不触发 onChange。主题和设置按钮继续可用。宿主框架的整体表单禁用状态需显式传给编辑器。
+
+组件支持根容器 `className` 和 `style`。在表单内可用 `style={{ blockSize: '20rem' }}` 调整默认的全屏高度。
+
+#### 内容读写与受控模式
+
+[`TiptapEditorContentProps`](../packages/tiptap-editor/src/components/tiptap-editor/content-props.ts) 已接入组件。通过 `value` 使用受控模式，通过 `defaultValue` 指定非受控初始内容。
+
+| contentFormat | value / defaultValue | onChange 的参数 |
+| --- | --- | --- |
+| `html` | HTML 字符串、null | HTML 字符串或 null |
+| `json` | type 为 doc 的完整 JSON 文档、null | 完整 JSON 文档或 null |
+| `text` | 纯文本字符串、null | 纯文本字符串或 null |
+
+- 三种格式都必须显式传入 `contentFormat`。
+- 传入 `value` 属性即进入受控模式，包括 `value={undefined}`。null 和 undefined 均表示清空，宿主通过 `onChange` 接收变更并回传 value。
+- 非受控模式通过 `defaultValue` 指定初始值，后续修改 defaultValue 不替换正在编辑的文档。
+- `value` 与 `defaultValue` 互斥，分别表达受控内容和非受控初始内容。
+- 未传内容来源时默认为空文档；`showDemoContent` 为 true 时可回退到演示内容。显式传入 null、undefined 或空字符串均覆盖演示内容。
+- 空文档的 `onChange` 参数统一为 null，JSON 中仅包含空段落也按空文档处理。有图片等非文本内容时仍视为有内容。
+- 输入法组合输入期间暂缓受控回填，组合结束后同步宿主最新值。宿主转换内容后，聚焦编辑区的文本选区按原位置恢复；新文档变短时限制到合法位置。
+- `contentFormat` 在同一次挂载期间保持不变，切换格式时使用新的 React key。纯文本中的 HTML 标签作为普通文字处理，输出保留文本和换行。
+- 用户编辑和 ref 的 `setContent()` 默认触发 `onChange`，外部 value 回填不触发。受控模式下通过回调请求宿主更新，非受控模式下直接修改编辑器。ref 的 `getHTML()`、`getJSON()` 继续分别读取对应格式。`setContent()` 沿用 Tiptap 原生命令的 HTML / JSON 输入；非受控模式可用 `emitUpdate: false` 静默回填，受控模式始终请求宿主更新。
+
+以下示例展示三种格式的数据接口。
+
+```tsx
+const htmlProps: TiptapEditorContentProps = {
+  contentFormat: 'html',
+  value: '<p>正文</p>',
+  onChange: (html) => console.log(html),
+}
+
+const textProps: TiptapEditorContentProps = {
+  contentFormat: 'text',
+  defaultValue: '第一行\n第二行',
+  onChange: (text) => console.log(text),
+}
+
+const jsonProps: TiptapEditorContentProps = {
+  contentFormat: 'json',
+  value: { type: 'doc', content: [{ type: 'paragraph' }] },
+  onChange: (json) => console.log(json),
+}
+```
 
 CLI 会复制 React/SCSS 源码和注册表依赖，并安装 npm 包。组件页的 Usage 和 Requirements 列出需注册的扩展、可用属性及样式。项目别名是 `@workspace/tiptap-editor/`，导入生成文件时使用该别名。检查生成的代码是否仍带官方示例默认的 `@/`，并确认变量和动画样式由全局样式入口加载。付费组件先用 `view <名称>` 确认套餐，登录与私有 npm 配置按官方指南办理。[CLI 手册](https://tiptap.dev/docs/ui-components/getting-started/cli) · [Vite 接入](https://tiptap.dev/docs/ui-components/install/vite) · [Pro 注册表](https://tiptap.dev/docs/guides/pro-extensions)
 

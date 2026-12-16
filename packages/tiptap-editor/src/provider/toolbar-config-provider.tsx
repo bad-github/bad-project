@@ -5,24 +5,19 @@ import { defaultToolbarConfig, ToolbarConfigContext, type ToolbarBooleanOption, 
 type ToolbarConfigProviderProps = {
   children: ReactNode
   initialConfig?: Partial<ToolbarConfig>
-  uiVariant?: EditorUiVariant
-  onUiVariantChange?: (variant: EditorUiVariant) => void
 }
 
-export function ToolbarConfigProvider({ children, initialConfig, uiVariant, onUiVariantChange }: ToolbarConfigProviderProps) {
+export function ToolbarConfigProvider({ children, initialConfig }: ToolbarConfigProviderProps) {
   const [config, setConfig] = useState<ToolbarConfig>(() => ({ ...defaultToolbarConfig, ...initialConfig }))
   const value = useMemo(() => ({
-    config: { ...config, uiVariant: uiVariant ?? config.uiVariant },
+    config,
     setOption(option: ToolbarBooleanOption, value: boolean) {
       setConfig((previous) => ({ ...previous, [option]: value }))
     },
-    setUiVariant: uiVariant === undefined
-      ? (variant: EditorUiVariant) => {
-        setConfig((previous) => ({ ...previous, uiVariant: variant }))
-        onUiVariantChange?.(variant)
-      }
-      : onUiVariantChange,
-  }), [config, uiVariant, onUiVariantChange])
+    setUiVariant(variant: EditorUiVariant) {
+      setConfig((previous) => ({ ...previous, uiVariant: variant }))
+    },
+  }), [config])
 
   return <ToolbarConfigContext value={value}>{children}</ToolbarConfigContext>
 }

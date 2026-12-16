@@ -22,7 +22,7 @@ export type ToolbarBooleanOption = Exclude<keyof ToolbarConfig, 'uiVariant'>
 type ToolbarConfigContextValue = {
   config: ToolbarConfig
   setOption: (option: ToolbarBooleanOption, value: boolean) => void
-  setUiVariant?: (variant: EditorUiVariant) => void
+  setUiVariant: (variant: EditorUiVariant) => void
 }
 
 export const ToolbarConfigContext = createContext<ToolbarConfigContextValue | null>(null)

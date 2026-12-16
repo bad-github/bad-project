@@ -50,9 +50,8 @@ export function ToolbarSettings() {
               className="flex w-auto shrink-0 items-center gap-4"
               aria-labelledby={`${id}-ui-variant`}
               value={config.uiVariant}
-              disabled={!setUiVariant}
               onValueChange={(value) => {
-                if (value === 'tiptap' || value === 'badnpm') setUiVariant?.(value)
+                if (value === 'tiptap' || value === 'badnpm') setUiVariant(value)
               }}
             >
               {Object.entries(editorUiVariantLabels).map(([value, label]) => (

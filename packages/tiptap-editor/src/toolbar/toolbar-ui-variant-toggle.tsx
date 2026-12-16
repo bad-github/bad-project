@@ -15,10 +15,9 @@ export function ToolbarUiVariantToggle() {
     <Button
       variant="ghost"
       size="sm"
-      disabled={!setUiVariant}
       aria-label={`切换工具栏 UI（当前 ${label}）`}
       onMouseDown={(event) => event.preventDefault()}
-      onClick={() => setUiVariant?.(uiVariant === 'tiptap' ? 'badnpm' : 'tiptap')}
+      onClick={() => setUiVariant(uiVariant === 'tiptap' ? 'badnpm' : 'tiptap')}
     >
       <ArrowLeftRight aria-hidden="true" />
       {label}
