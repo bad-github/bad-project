@@ -1,0 +1,93 @@
+/* 激活由 aria-current 控制；hover 只摆动叶片，根茎始终固定。 */
+
+/* 旋转后的叶尖可能超出原始 viewBox；允许底图溢出，避免边缘被 SVG 视口裁切。
+   叶片底图和染色层均允许溢出，避免 hover 时出现原色边缘。 */
+.sprout-logo-base,
+.sprout-logo-leaves-fill {
+  overflow: visible;
+}
+
+/* 当前 SVG 的前两条路径分别为左右叶片，第三条为根茎。
+   两片叶子都以 64×64 viewBox 中的连接点为支点，不平移、不缩放。 */
+.sprout-logo-leaf {
+  transform-box: view-box;
+  transform-origin: 32px 15.9159px;
+}
+
+/* SVG 的 Y 轴向下：左叶逆时针、右叶顺时针，叶尖才会一起向下摆动。 */
+.sprout-logo-leaf-left {
+  --sprout-wind-angle: -16deg;
+}
+
+.sprout-logo-leaf-right {
+  --sprout-wind-angle: 16deg;
+}
+
+/* 每次移入只播放一次：前 400ms 下摆到 16°，后 600ms 轻缓恢复。
+   停留时不循环；只在支持精确悬停的设备上启用，避免触屏点击触发。 */
+@media (hover: hover) and (pointer: fine) {
+  .sprout-logo:hover .sprout-logo-leaf {
+    animation: sprout-leaf-wind 1000ms ease-in-out;
+  }
+}
+
+@keyframes sprout-leaf-wind {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: rotate(var(--sprout-wind-angle));
+  }
+}
+
+/* 默认隐藏绿色叠加层；离开首页时，裁切边界用 200ms 向下退回。
+   裁切改变可见区域，不缩放根茎，所以染色过程中轮廓始终不变。 */
+.sprout-logo-stem-fill {
+  clip-path: inset(100% 0 0);
+  transition: clip-path 200ms ease-out;
+}
+
+.sprout-logo[aria-current='page'] .sprout-logo-stem-fill {
+  /* 根茎顶部 y=15.638，占 SVG 高度 64 的 24.434375%。
+     从底端向上揭示整个根茎，300ms 后保持绿色，随后开始叶片染色。 */
+  clip-path: inset(24.434375% 0 0);
+  transition-duration: 300ms;
+}
+
+/* 连接点 (32, 15.9159) 转为百分比 (50%, 24.8686%)。
+   根茎用 300ms 染绿后，叶片再用 300ms 从连接点向两侧叶尖扩散。
+   80% 半径覆盖整片叶子及 hover 摆动范围；离开首页时用 200ms 收回且不延迟。 */
+.sprout-logo-leaves-fill {
+  clip-path: circle(0% at 50% 24.8686%);
+  transition: clip-path 200ms ease-out;
+}
+
+.sprout-logo[aria-current='page'] .sprout-logo-leaves-fill {
+  clip-path: circle(80% at 50% 24.8686%);
+  transition-duration: 300ms;
+  transition-delay: 300ms;
+}
+
+/* 直接打开首页时也从未激活外观开始；站内切换由常规 transition 处理。 */
+@starting-style {
+  .sprout-logo[aria-current='page'] .sprout-logo-stem-fill {
+    clip-path: inset(100% 0 0);
+  }
+
+  .sprout-logo[aria-current='page'] .sprout-logo-leaves-fill {
+    clip-path: circle(0% at 50% 24.8686%);
+  }
+}
+
+/* 减少动态效果：保留整株绿色和键盘焦点框，取消叶片摆动及激活过渡。 */
+@media (prefers-reduced-motion: reduce) {
+  .sprout-logo:hover .sprout-logo-leaf {
+    animation: none;
+  }
+
+  .sprout-logo-stem-fill,
+  .sprout-logo-leaves-fill {
+    transition: none;
+  }
+}

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import {Link, usePathname} from '@/i18n/navigation';
 import './logo.css';
 
-export default function Logo() {
+export default function KittyLogo() {
   // 本地化导航返回不含语言前缀的路径，三种语言的首页都匹配 /。
   const isHome = usePathname() === '/';
 
