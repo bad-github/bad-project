@@ -4,7 +4,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## 网站图标（favicon）
 
-SVG 图标使用两份固定配色文件，由客户端组件 `src/components/favicon-theme.tsx` 监听 `matchMedia('(prefers-color-scheme: dark)')` 的变化并切换图标 URL，无需刷新页面：亮色模式为「黑圆白标」，暗色模式为「白圆黑标」。网页主题按钮不直接控制图标配色，语言切换也不影响图标。ICO 和 PNG 仍使用固定的「白圆黑标」。圆形以外区域透明。
+SVG 图标使用两份固定配色文件，由 Hook `src/hooks/use-favicon-theme.ts` 监听 `matchMedia('(prefers-color-scheme: dark)')` 的变化并切换图标 URL，无需刷新页面；客户端组件 `src/components/favicon-theme.tsx` 仅负责在根布局挂载 Hook：亮色模式为「黑圆白标」，暗色模式为「白圆黑标」。网页主题按钮不直接控制图标配色，语言切换也不影响图标。ICO 和 PNG 仍使用固定的「白圆黑标」。圆形以外区域透明。
 
 ### 图标文件的用途与尺寸
 
