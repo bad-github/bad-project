@@ -10,6 +10,7 @@ const navigation = {
   home: '首頁',
   portfolio: '作品集',
   skill: '技能',
+  logo: 'Logo 设计',
   showcase: '展示',
   openSearch: '開啟搜尋',
   searchWebsite: '搜尋網站',

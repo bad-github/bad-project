@@ -1,0 +1,57 @@
+const logo = {
+  // 页面 SEO 文案：用于浏览器标签和搜索结果。
+  metadata: {
+    title: 'Sprout Logo Design | Achao',
+    description:
+      'Explore Achao’s sprout logo design, including its proportions, leaf and stem structure, black and white variants, and interactive color and size previews.',
+  },
+  structure: 'Structure',
+  variants: 'Logo variants',
+  colors: 'Colors',
+  sizes: 'Sizes',
+  black: 'Black logo',
+  white: 'White logo',
+  blackOnWhite: 'Black logo on a white circle',
+  whiteOnBlack: 'White logo on a black circle',
+  fill: 'Fill color',
+  background: 'Background color',
+  customColor: 'Sprout logo with a custom color',
+  customCircleColor: 'Circular sprout logo with custom fill and background colors',
+  standardSize: 'Standard logo size',
+  circleSize: 'Circular logo size',
+  adjustableSize: 'Sprout logo with adjustable size',
+  adjustableCircleSize: 'Circular sprout logo with adjustable size',
+  overall: 'Overall proportions',
+  leaf: 'Leaves',
+  stem: 'Stem',
+  diameter: 'Outer circle diameter',
+  innerLogo: 'Inner logo',
+  spacing: 'Horizontal and vertical spacing',
+  ratio: 'Width and height ratio',
+  leafWidth: 'Single leaf width',
+  thickness: 'Midpoint thickness',
+  position: 'Measurement position',
+  midpoint: 'Midpoint of a single leaf’s width',
+  symmetry: 'Left–right relationship',
+  mirrored: 'Mirrored across the center axis',
+  topWidth: 'Top width',
+  bottomWidth: 'Maximum bottom width',
+  stemHeight: 'Stem height',
+  flatBase: 'Flat segment at the base',
+  overallNote:
+    '66.67% is the width and height ratio, not the area ratio. 16 is the horizontal and vertical spacing between the outer circle and the inner bounding box.',
+  leafNote:
+    'Midpoint thickness is the vertical distance between the upper and lower contours, rather than diagonal thickness or the height of the entire leaf’s bounding box.',
+  stemNote:
+    'The stem tapers from bottom to top. Its top overlaps the leaves, and the dashed line marks the starting point for measuring the path. The rounded base narrows further into a flat segment.',
+  views: 'Structure annotation views',
+  diameterLabel: 'Diameter 96',
+  leafWidthLabel: 'Leaf width 32',
+  topLabel: 'Top 8',
+  bottomLabel: 'Bottom 10',
+  diagram: '{view} annotation diagram: {measurements}',
+  measurement: '{name}: {value}',
+  separator: '; ',
+} as const;
+
+export default logo;

@@ -5,6 +5,7 @@ import status from './status';
 import portfolio from './portfolio';
 import showcase from './showcase';
 import skill from './skill';
+import logo from './logo';
 
 const messages = {
   Common: common,
@@ -14,6 +15,7 @@ const messages = {
   Portfolio: portfolio,
   Showcase: showcase,
   Skill: skill,
+  Logo: logo,
 } as const;
 
 export default messages;

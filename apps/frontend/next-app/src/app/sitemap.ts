@@ -21,6 +21,7 @@ const indexableRoutes = [
   {path: '', priority: 1},
   {path: '/portfolio', priority: 0.9},
   {path: '/skill', priority: 0.8},
+  {path: '/logo', priority: 0.7},
 ] as const;
 
 /**

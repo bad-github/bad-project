@@ -12,7 +12,7 @@ type LocalizedMetadataProps = {
 
 // 只有包含 metadata.title 和 metadata.description 的翻译模块才能用于页面 SEO。
 // Common 保存首页文案，其余命名空间保存对应子页面文案。
-type SeoNamespace = 'Common' | 'Portfolio' | 'Skill' | 'Showcase';
+type SeoNamespace = 'Common' | 'Portfolio' | 'Skill' | 'Showcase' | 'Logo';
 
 /**
  * 生成同一页面在各语言下的完整地址。

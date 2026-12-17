@@ -23,6 +23,7 @@ const SEARCH_ROUTES = [
   {href: '/', labelKey: 'home'},
   {href: '/portfolio', labelKey: 'portfolio'},
   {href: '/skill', labelKey: 'skill'},
+  {href: '/logo', labelKey: 'logo'},
   {href: '/showcase', labelKey: 'showcase'},
   {href: '/demo', labelKey: 'demo'},
 ] as const;

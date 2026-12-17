@@ -10,6 +10,7 @@ const navigation = {
   home: 'Home',
   portfolio: 'Portfolio',
   skill: 'Skills',
+  logo: 'Logo 设计',
   showcase: 'Showcase',
   openSearch: 'Open search',
   searchWebsite: 'Search website',
