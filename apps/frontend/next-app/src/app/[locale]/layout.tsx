@@ -7,6 +7,7 @@ import {notFound} from 'next/navigation';
 import {Toaster} from '@badnpm/ui';
 import Header from '@/components/header';
 import Footer from '@/components/footer';
+import FaviconTheme from '@/components/favicon-theme';
 import {createLocalizedMetadata} from '@/config/seo';
 import {SITE_URL} from '@/config/site';
 import {routing} from '@/i18n/routing';
@@ -77,6 +78,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <FaviconTheme />
         {/* Provider 将服务端加载的消息传给需要使用翻译 Hook 的客户端组件。 */}
         <NextIntlClientProvider messages={messages}>
           <NextThemesProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

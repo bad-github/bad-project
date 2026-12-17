@@ -2,6 +2,55 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 支持关联 GitHub 自动部署，也支持本地预构建后发布到同一个 Vercel 项目。首次导入、环境变量、CLI 关联和发布步骤见 [Vercel 部署文档](./vercel-deploy.md)。
 
+## 网站图标（favicon）
+
+SVG 图标使用两份固定配色文件，由客户端组件 `src/components/favicon-theme.tsx` 监听 `matchMedia('(prefers-color-scheme: dark)')` 的变化并切换图标 URL，无需刷新页面：亮色模式为「黑圆白标」，暗色模式为「白圆黑标」。网页主题按钮不直接控制图标配色，语言切换也不影响图标。ICO 和 PNG 仍使用固定的「白圆黑标」。圆形以外区域透明。
+
+### 图标文件的用途与尺寸
+
+路径均相对于本工程根目录：
+
+| 文件 | 用途 | 本项目提供的格式与尺寸 |
+| --- | --- | --- |
+| `src/app/icon.svg` | 支持 SVG 的现代浏览器标签页、收藏夹图标 | 亮色模式的黑圆白标，`viewBox="0 0 96 96"`，可无损缩放 |
+| `public/favicons/icon-dark.svg` | 暗色模式的白圆黑标，由客户端切换使用 | SVG，与亮色图标使用相同的 96×96 坐标系 |
+| `src/app/favicon.ico` | 浏览器传统 favicon 地址及兼容图标 | 一个 ICO 文件，内含 16×16、32×32、48×48px 三个尺寸的 32 位位图 |
+| `src/app/apple-icon.png` | iPhone/iPad 将网站添加到主屏幕时使用的触控图标 | PNG，180×180px |
+
+这里的尺寸是本项目采用的推荐配置，并非 Next.js 强制的唯一尺寸。ICO 必须是真正的 ICO 容器，不能把 PNG 或 SVG 直接改后缀。
+
+### Next.js 如何处理
+
+这些是 App Router 的文件约定。Next.js 自动提供图标资源并在页面 `<head>` 中生成相应标签：
+
+- `favicon.ico` → `<link rel="icon" href="/favicon.ico" …>`。
+- `icon.svg` → `<link rel="icon" href="/icon.svg?<自动生成的参数>" type="image/svg+xml" sizes="any">`。
+- `apple-icon.png` → `<link rel="apple-touch-icon" href="/apple-icon.png?<自动生成的参数>" type="image/png" sizes="180x180">`。
+
+实际资源参数以运行时输出为准。浏览器根据支持的格式和使用场景选择图标；同时声明 SVG 和 ICO 不代表所有浏览器都按固定顺序选择。
+
+约定图标放在 `src/app/`，作为所有语言页面共用的图标，不必复制到 `[locale]`，也不需要在布局中手写 `metadata.icons`。暗色 SVG 放在 `public/favicons/`，作为普通静态资源提供；根布局挂载客户端组件，在首次加载、站内导航和系统配色偏好变化时更新 SVG 图标地址。ICO 和苹果触控图标不参与切换。Next.js **不会**把静态 SVG 自动转换成 ICO、自动生成 PNG，或给 ICO 补齐多个尺寸；开发者需要事先提供这些文件。
+
+### 开发者需要准备什么
+
+本项目以 [sprout-circle-black.svg](./src/assets/logo/sprout-circle-black.svg) 为唯一设计源文件：
+
+1. 提供正方形 SVG，带正确的 `viewBox`，颜色明确写为白色和黑色。独立图标不依赖网页的 `currentColor`、CSS 变量或外部字体。
+2. 从同一份 SVG 导出上述 ICO 和 180×180px PNG；小尺寸下检查叶片、根茎是否清晰。
+3. 替换 Logo 时修改源 SVG，然后在本工程目录执行：
+
+   ```bash
+   pnpm generate:icons
+   ```
+
+脚本复用当前 Next.js 依赖中的 `sharp`，统一生成四个图标文件，无需手工逐个导出。生成结果应随源码一起提交，构建和部署时不需要重新生成。
+
+Next.js 支持的文件格式：`favicon` 仅支持 `.ico`；`icon` 支持 `.ico`、`.jpg`、`.jpeg`、`.png`、`.svg`；`apple-icon` 支持 `.jpg`、`.jpeg`、`.png`。本项目选择 SVG + ICO + PNG，不需要再额外准备 JPG。这里的 PNG 用于苹果主屏幕，不是 PWA 安装图标；若后续接入 PWA，再单独配置 manifest 和对应图标。
+
+苹果系统会自行处理主屏幕图标外观，不保证保留透明区域的显示效果。浏览器可能缓存 favicon，更新后可用新标签页或清除站点缓存验证。
+
+参考：[Next.js 图标文件约定](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons)。
+
 ## Getting Started
 
 First, run the development server:
